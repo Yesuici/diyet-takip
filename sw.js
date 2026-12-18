@@ -1,4 +1,4 @@
-const CACHE_NAME = "diyet-takip-v3";
+const CACHE_NAME = "diyet-takip-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -25,6 +25,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).hostname.endsWith("openfoodfacts.org")) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

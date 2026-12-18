@@ -7,6 +7,7 @@
   <meta name="claude:search"
     content="Kişisel diyet ve kalori takip uygulaması. Günlük kalori hedefi, öğün ekleme, kilo ilerlemesi, su ve egzersiz takibi yapılır. Açık renkli, yeşil vurgulu, yuvarlak kartlı sade bir arayüzü vardır. Kalori sayacı veya beslenme günlüğü olarak da bilinir.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
   <style>
     /* ===== Renk ve tipografi değişkenleri ===== */
     :root {
@@ -1695,6 +1696,43 @@
         display: none
       }
     }
+
+    /* ===== Barkod okuyucu ===== */
+    #bcReader {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg)
+    }
+
+    #bcReader video {
+      width: 100% !important;
+      border-radius: 14px
+    }
+
+    .bccard {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px
+    }
+
+    .bccard[hidden],
+    #bcReader[hidden],
+    #bcAgain[hidden] {
+      display: none
+    }
+
+    .bcrow {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end
+    }
+
+    .bcrow>div {
+      flex: 1;
+      min-width: 0
+    }
   </style>
   <script>
     /* Kayıtlı tema tercihi varsa hemen uygula; yoksa sistem teması (prefers-color-scheme) geçerli olur */
@@ -1863,8 +1901,8 @@
             <div><label for="mF">Yağ (g)</label><input type="number" id="mF" min="0" step="0.1" inputmode="decimal"
                 placeholder="isteğe bağlı"></div>
           </div>
-          <div class="full"><button class="btn" id="mAdd">Öğün ekle</button> <span class="muted" id="mErr"
-              role="alert"></span></div>
+          <div class="full"><button class="btn" id="mAdd">Öğün ekle</button> <button class="btn ghost" id="mScan"
+              type="button">Barkod Okut</button> <span class="muted" id="mErr" role="alert"></span></div>
         </div>
         <div id="mealList"></div>
       </section>
@@ -2129,12 +2167,47 @@
         <div><label for="sF">Yağ (g)</label><input type="number" id="sF" min="0" step="0.1" inputmode="decimal"
             placeholder="isteğe bağlı"></div>
       </div>
-      <div><button class="btn" id="sAdd" style="width:100%">Öğün ekle</button>
+      <div><button class="btn ghost" id="sScan" type="button" style="width:100%;margin-bottom:10px">Barkod Okut</button>
+        <button class="btn" id="sAdd" style="width:100%">Öğün ekle</button>
         <div class="muted" id="sErr" role="alert" style="margin-top:6px"></div>
       </div>
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===== Barkod okuyucu (modal) ===== -->
+  <dialog class="modal" id="bcDlg" aria-labelledby="bcTitle">
+    <div class="mbody">
+      <div class="mhead">
+        <h2 id="bcTitle"><svg class="i" viewBox="0 0 24 24">
+            <path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12" />
+          </svg>Barkod okut</h2>
+        <button class="iconbtn" id="bcClose" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg></button>
+      </div>
+      <div id="bcReader"></div>
+      <div class="muted" id="bcStatus" role="status" style="margin-top:10px"></div>
+      <button class="btn ghost" id="bcAgain" type="button" style="margin-top:10px" hidden>Tekrar tara</button>
+      <div class="bccard" id="bcCard" hidden>
+        <b id="bcName"></b>
+        <div class="muted" id="bc100"></div>
+        <div class="bcrow" style="margin-top:10px">
+          <div><label for="bcGram">Kaç gram yedin?</label><input type="number" id="bcGram" min="0" step="1"
+              inputmode="decimal"></div>
+        </div>
+        <div class="macros" id="bcOut"></div>
+        <div class="muted" id="bcNote" style="margin-top:8px"></div>
+        <button class="btn" id="bcApply" type="button" style="margin-top:12px;width:100%">Öğün Formuna Aktar</button>
+      </div>
+      <div class="divider"></div>
+      <div class="bcrow">
+        <div><label for="bcManual">Barkod numarasını elle gir</label><input id="bcManual" inputmode="numeric"
+            maxlength="14" placeholder="Örn. 8690504000000" autocomplete="off"></div>
+        <button class="btn" id="bcSearch" type="button">Ara</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- ===== Kalori ve makro hesaplayıcı (modal) ===== -->
   <dialog class="modal" id="calcDlg" aria-labelledby="calcTitle">
@@ -3133,6 +3206,116 @@
     });
     $('burnToggle').addEventListener('change', () => { state.burnAdd = $('burnToggle').checked; save(); renderSummary(); });
     updateBurn();
+
+    /* ===== Barkod okuyucu (html5-qrcode + Open Food Facts) ===== */
+    const bcDlg = $('bcDlg');
+    let bcScanner = null, bcProd = null, bcTarget = 'm', bcBusy = false;
+    function bcSay(t) { $('bcStatus').textContent = t; }
+    async function bcKill(s) { if (!s) return; try { if (s.isScanning) await s.stop(); } catch (e) { } try { s.clear(); } catch (e) { } }
+    async function bcStop() { const s = bcScanner; bcScanner = null; await bcKill(s); }   // kamerayı mutlaka kapatır
+
+    function bcStart() {
+      $('bcCard').hidden = true; $('bcAgain').hidden = true; $('bcReader').hidden = false; bcProd = null; bcBusy = false;
+      if (typeof Html5Qrcode === 'undefined') {
+        $('bcReader').hidden = true;
+        bcSay('Kamera kütüphanesi yüklenemedi (ilk kullanımda internet gerekir). Barkodu aşağıya elle yazabilirsin.'); return;
+      }
+      bcSay('Kamera açılıyor...');
+      bcStop().then(() => {
+        if (!bcDlg.open) return;
+        const F = window.Html5QrcodeSupportedFormats, cfg = { verbose: false };
+        if (F) cfg.formatsToSupport = [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E];
+        const sc = new Html5Qrcode('bcReader', cfg); bcScanner = sc;
+        sc.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 130 } }, code => bcLookup(code), () => { })
+          .then(() => { if (bcScanner !== sc || !bcDlg.open) bcKill(sc); else bcSay('Barkodu kameraya doğru tut.'); })
+          .catch(() => {
+            if (bcScanner === sc) bcScanner = null;
+            $('bcReader').hidden = true; $('bcAgain').hidden = false;
+            bcSay('Kamera açılamadı. Kamera iznini kontrol et (sayfa HTTPS üzerinden açılmalı). Barkodu elle de girebilirsin.');
+          });
+      });
+    }
+
+    async function bcLookup(raw) {
+      if (bcBusy) return;
+      const code = String(raw).replace(/\D/g, '');
+      if (code.length < 6 || code.length > 14) { bcSay('Geçerli bir barkod numarası gir (6-14 rakam).'); return; }
+      bcBusy = true;
+      await bcStop();
+      $('bcReader').hidden = true; $('bcCard').hidden = true; $('bcAgain').hidden = true; bcSay('Aranıyor...');
+      try {
+        if (navigator.onLine === false) throw new Error('offline');
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+        let res;
+        try { res = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=code,product_name,product_name_tr,serving_quantity,nutriments', { signal: ctl.signal }); }
+        finally { clearTimeout(tm); }
+        const data = await res.json();
+        if (!data || data.status !== 1 || !data.product) {
+          bcSay('Bu barkod (' + code + ') Open Food Facts veritabanında bulunamadı. Bilgileri elle girebilirsin.');
+          $('bcAgain').hidden = false; return;
+        }
+        const p = data.product, n = p.nutriments || {}, g = v => { v = parseFloat(v); return isFinite(v) ? v : 0; };
+        let kcal = parseFloat(n['energy-kcal_100g']);
+        if (!isFinite(kcal)) { const kj = parseFloat(n['energy_100g']); kcal = isFinite(kj) ? kj / 4.184 : 0; }
+        const sv = parseFloat(p.serving_quantity);
+        bcProd = { name: (p.product_name_tr || p.product_name || '').trim() || ('Barkodlu ürün ' + code), kcal, p: g(n.proteins_100g), c: g(n.carbohydrates_100g), f: g(n.fat_100g) };
+        $('bcName').textContent = bcProd.name;
+        $('bc100').textContent = '100 g: ' + Math.round(kcal) + ' kcal · P ' + fmt(bcProd.p) + ' g · K ' + fmt(bcProd.c) + ' g · Y ' + fmt(bcProd.f) + ' g';
+        $('bcGram').value = sv > 0 ? sv : 100;
+        $('bcNote').textContent = kcal > 0 ? '' : 'Bu üründe kalori bilgisi yok. Formdaki değeri elle düzeltmen gerekebilir.';
+        $('bcCard').hidden = false; $('bcAgain').hidden = false; bcSay(''); bcCalc();
+      } catch (e) {
+        bcSay(navigator.onLine === false || e.message === 'offline' || e.name === 'TypeError'
+          ? 'İnternet bağlantısı yok veya sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.'
+          : e.name === 'AbortError' ? 'Sunucu zamanında yanıt vermedi. Tekrar dene.' : 'Ürün bilgisi alınamadı. Tekrar dene.');
+        $('bcAgain').hidden = false;
+      } finally { bcBusy = false; }
+    }
+
+    function bcCalc() {
+      if (!bcProd) return;
+      const k = Math.max(0, num($('bcGram').value)) / 100;
+      $('bcOut').innerHTML = '<span class="chip">' + Math.round(bcProd.kcal * k) + ' kcal</span><span class="chip">Protein ' + fmt(bcProd.p * k) +
+        ' g</span><span class="chip">Karb. ' + fmt(bcProd.c * k) + ' g</span><span class="chip">Yağ ' + fmt(bcProd.f * k) + ' g</span>';
+    }
+    $('bcGram').addEventListener('input', bcCalc);
+
+    function openBc(target) {
+      bcTarget = target; $('bcManual').value = '';
+      if (bcDlg.showModal) bcDlg.showModal(); else bcDlg.setAttribute('open', '');
+      bcStart();
+    }
+    function closeBc() { if (bcDlg.close) bcDlg.close(); else bcDlg.removeAttribute('open'); bcStop(); }
+    $('mScan').onclick = () => openBc('m');
+    $('sScan').onclick = () => openBc('s');
+    $('bcClose').onclick = closeBc;
+    $('bcAgain').onclick = bcStart;
+    bcDlg.addEventListener('close', bcStop);                       // Esc veya kapatma: kamera durur
+    bcDlg.addEventListener('click', e => { if (e.target === bcDlg) closeBc(); });
+    bcDlg.addEventListener('keydown', e => e.stopPropagation());   // Esc, arkadaki öğün penceresini kapatmasın
+    document.addEventListener('visibilitychange', () => {
+      if (!bcDlg.open) return;
+      if (document.hidden) bcStop(); else if (!bcProd && !bcBusy) bcStart();
+    });
+    window.addEventListener('pagehide', bcStop);
+    $('bcSearch').onclick = () => bcLookup($('bcManual').value);
+    $('bcManual').addEventListener('keydown', e => { if (e.key === 'Enter') $('bcSearch').click(); });
+
+    /* Hesaplanan değerleri açık olan öğün formuna (masaüstü formu veya mobil pencere) aktar */
+    $('bcApply').onclick = () => {
+      if (!bcProd) return;
+      const g = num($('bcGram').value);
+      if (!(g > 0)) { bcSay('Gram miktarını gir.'); $('bcGram').focus(); return; }
+      const k = g / 100, x = bcTarget === 's' ? 's' : 'm';
+      $(x + 'Name').value = bcProd.name.slice(0, 48) + ' (' + fmt(g) + ' g)';
+      $(x + 'Kcal').value = Math.round(bcProd.kcal * k);
+      $(x + 'P').value = fmt(bcProd.p * k) || '';
+      $(x + 'C').value = fmt(bcProd.c * k) || '';
+      $(x + 'F').value = fmt(bcProd.f * k) || '';
+      closeBc();
+      toast('Form dolduruldu. Kontrol edip kaydedebilirsin.');
+      $(x + 'Kcal').focus();
+    };
 
     /* ===== Başlangıç ===== */
     ensureTemplates();
