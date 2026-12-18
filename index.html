@@ -293,6 +293,30 @@ dialog.modal::backdrop{background:rgba(20,32,25,.5)}
 @media (prefers-reduced-motion:reduce){
   .sheet,.sheet-backdrop,.toast,.btn,.fab,.qchip,.navbtn,.dots i{transition:none!important}
 }
+/* ===== Spor ve vücut ölçümleri ===== */
+.spgoal{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.spweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0 6px}
+.spd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.spd b{width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:.9rem}
+.spd.today{color:var(--ink)}
+.spd.today b{border-color:var(--green)}
+.spd.done b{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.sphead{margin:0 0 10px;font-size:.95rem}
+.spcard{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.spcard .sub{font-size:.85rem;color:var(--muted);margin-top:4px}
+.mbadges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mb{background:var(--bg);border-radius:14px;padding:10px 12px}
+.mb b{display:block;font-size:1.1rem}
+.delta{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.75rem;font-weight:700;margin-top:4px}
+.delta.good{background:var(--green-soft);color:var(--green-dark)}
+.delta.bad{background:var(--warn-soft);color:var(--warn)}
+.delta.zero{background:var(--line);color:var(--muted)}
+@media (max-width:768px){
+  .bottomnav{grid-template-columns:repeat(5,1fr)}
+  .navbtn{font-size:.68rem}
+  body[data-tab="spor"] .grid>section[data-tab="spor"]{display:block}
+  body[data-tab="spor"] .fab{display:none}
+}
 </style>
 <script>
 /* Kayıtlı tema tercihi varsa hemen uygula; yoksa sistem teması (prefers-color-scheme) geçerli olur */
@@ -425,6 +449,78 @@ try{ var _t = localStorage.getItem('diyetTakip.theme'); if(_t === 'dark' || _t =
       <textarea id="exNote" placeholder="Örn. 30 dk tempolu yürüyüş, 15 dk esneme"></textarea>
     </section>
 
+    <!-- ===== Spor: haftalık hedef ===== -->
+    <section class="card span2" data-tab="spor" aria-labelledby="t-sphedef">
+      <h2 id="t-sphedef"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Haftalık Antrenman Hedefi</h2>
+      <div class="spgoal">
+        <div class="muted">Haftada kaç gün antrenman yapacaksın?</div>
+        <div class="waterrow">
+          <button class="btn ghost" id="spMinus" aria-label="Hedefi azalt">−</button>
+          <div class="count"><span id="spTarget">4</span> <span class="muted">gün</span></div>
+          <button class="btn" id="spPlus" aria-label="Hedefi artır">+</button>
+        </div>
+      </div>
+      <div class="spweek" id="spWeek"></div>
+      <div class="wbar"><div id="spBar"></div></div>
+      <div class="muted" id="spProg" role="status"></div>
+    </section>
+
+    <!-- ===== Spor: antrenman ekle ve geçmiş ===== -->
+    <section class="card" data-tab="spor" aria-labelledby="t-spekle">
+      <h2 id="t-spekle"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Antrenman Ekle</h2>
+      <div class="fgrid">
+        <div><label for="spDate">Tarih</label><input type="date" id="spDate"></div>
+        <div><label for="spType">Antrenman türü</label>
+          <select id="spType"><option>Ağırlık</option><option>Kardiyo</option><option>Ağırlık + Kardiyo</option></select></div>
+      </div>
+      <div id="spWBox">
+        <div class="fgrid" style="margin-top:12px">
+          <div><label for="spWDur">Ağırlık süresi (dk)</label><input type="number" id="spWDur" min="0" inputmode="numeric" placeholder="45"></div>
+          <div><label for="spWArea">Bölge / not</label><input id="spWArea" maxlength="60" placeholder="Göğüs-Arka Kol"></div>
+        </div>
+      </div>
+      <div id="spCBox">
+        <div class="fgrid" style="margin-top:12px">
+          <div class="full"><label for="spCAct">Kardiyo aktivitesi</label>
+            <select id="spCAct"><option>Koşu Bandı</option><option>Bisiklet</option><option>Eliptik</option><option>Yürüyüş</option></select></div>
+          <div class="macrorow">
+            <div><label for="spCDur">Süre (dk)</label><input type="number" id="spCDur" min="0" inputmode="numeric" placeholder="30"></div>
+            <div><label for="spCInc">Eğim</label><input type="number" id="spCInc" min="0" step="0.5" inputmode="decimal" placeholder="5"></div>
+            <div><label for="spCSpd">Hız</label><input type="number" id="spCSpd" min="0" step="0.1" inputmode="decimal" placeholder="5"></div>
+          </div>
+        </div>
+        <button class="btn ghost" id="spFill" style="margin-top:12px">Son Kardiyo Ayarını Doldur</button>
+      </div>
+      <div style="margin-top:14px"><button class="btn" id="spAdd">Antrenmanı Ekle</button> <span class="muted" id="spErr" role="alert"></span></div>
+      <div class="divider"></div>
+      <h3 class="sphead">Antrenman geçmişi</h3>
+      <div id="spList"></div>
+    </section>
+
+    <!-- ===== Spor: vücut ölçümleri ===== -->
+    <section class="card" data-tab="spor" aria-labelledby="t-spolcu">
+      <h2 id="t-spolcu"><svg class="i" viewBox="0 0 24 24"><path d="M3 9h18v6H3zM7 9v3M11 9v2M15 9v3M19 9v2"/></svg>Vücut Ölçümleri</h2>
+      <div class="mbadges" id="msBadges"></div>
+      <div class="divider"></div>
+      <div class="fgrid">
+        <div class="full"><label for="msDate">Tarih</label><input type="date" id="msDate"></div>
+        <div><label for="msWaist">Bel (cm)</label><input type="number" id="msWaist" min="0" step="0.1" inputmode="decimal" placeholder="isteğe bağlı"></div>
+        <div><label for="msChest">Göğüs (cm)</label><input type="number" id="msChest" min="0" step="0.1" inputmode="decimal" placeholder="isteğe bağlı"></div>
+        <div><label for="msArm">Kol (cm)</label><input type="number" id="msArm" min="0" step="0.1" inputmode="decimal" placeholder="isteğe bağlı"></div>
+        <div><label for="msShoulder">Omuz (cm)</label><input type="number" id="msShoulder" min="0" step="0.1" inputmode="decimal" placeholder="isteğe bağlı"></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn" id="msAdd">Ölçümü Kaydet</button> <span class="muted" id="msErr" role="alert"></span></div>
+      <div class="divider"></div>
+      <div class="qhead">
+        <b>Ölçüm Değişim Grafiği</b>
+        <div class="seg" id="msTabs" role="group" aria-label="Ölçüm seçimi">
+          <button data-k="waist">Bel</button><button data-k="chest">Göğüs</button><button data-k="arm">Kol</button><button data-k="shoulder">Omuz</button>
+        </div>
+      </div>
+      <div id="msChart" style="margin-top:10px"></div>
+      <div class="legend" id="msLeg"></div>
+    </section>
+
     <!-- ===== Grafikler: 7 günlük kalori ve kilo değişimi ===== -->
     <section class="card span2" data-tab="grafik" aria-labelledby="t-grafik">
       <h2 id="t-grafik"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Grafikler</h2>
@@ -476,6 +572,7 @@ try{ var _t = localStorage.getItem('diyetTakip.theme'); if(_t === 'dark' || _t =
 <nav class="bottomnav" aria-label="Ana gezinme">
   <button class="navbtn" data-tab="ozet" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Özet</span></button>
   <button class="navbtn" data-tab="ogun"><svg class="i" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.500 1-2 1-3.500M12 7c0-1.500 1-2 1-3.500M16 7c0-1.500 1-2 1-3.500"/></svg><span>Öğünler</span></button>
+  <button class="navbtn" data-tab="spor"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg><span>Spor</span></button>
   <button class="navbtn" data-tab="grafik"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="8" width="4" height="12" rx="1"/></svg><span>Grafikler</span></button>
   <button class="navbtn" data-tab="ayar"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ayarlar</span></button>
 </nav>
@@ -662,7 +759,7 @@ function renderDate(){
   $('dateLabel').textContent = curDate.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
   $('exNote').value = day().exercise;
 }
-function renderAll(){ renderDate(); renderSummary(); renderMeals(); renderWater(); renderWeight(); renderCharts(); renderTemplates(); }
+function renderAll(){ renderDate(); renderSummary(); renderMeals(); renderWater(); renderWeight(); renderCharts(); renderTemplates(); renderSport(); }
 
 /* ===== Olaylar: gün değiştirme ===== */
 $('prevDay').onclick = ()=>{ curDate.setDate(curDate.getDate()-1); renderAll(); };
@@ -766,7 +863,7 @@ function renderWeightChart(){
   $('chartWeight').innerHTML = wrapSvg(s, 'Kilo değişimi çizgi grafiği');
   $('legWeight').innerHTML = '<span><i class="sw"></i>Kilo</span>' + (hasG ? '<span><i class="sw dash wdash"></i>Hedef: '+fmt(g)+' kg</span>' : '') + (n === 1 ? '<span>Çizgi için en az 2 gün kayıt gerekir.</span>' : '');
 }
-function renderCharts(){ renderKcalChart(); renderWeightChart(); }
+function renderCharts(){ renderKcalChart(); renderWeightChart(); renderMeasureChart(); }
 
 /* ===== Ayarlar: örnek veri ve sıfırlama ===== */
 function syncWeightInputs(){ $('wStart').value = state.weight.start; $('wCur').value = state.weight.current; $('wGoal').value = state.weight.goal; }
@@ -809,6 +906,7 @@ $('resetBtn').onclick = ()=>{
   }
   disarm();
   state = defaults(); try{ localStorage.removeItem(KEY); }catch(e){}
+  sport = defaultSport(); try{ localStorage.removeItem(SPORT_KEY); }catch(e){}
   curDate = new Date(); $('goalEdit').classList.remove('open');
   syncWeightInputs(); renderAll(); say('Tüm veriler sıfırlandı.');
 };
@@ -1002,7 +1100,7 @@ async function saveFile(name, data, mime){
 
 /* ===== JSON yedekleme: dışa aktarma ===== */
 $('exportBtn').onclick = async () => {
-  const payload = {app:'diyet-takip', version:1, exportedAt:new Date().toISOString(), data:state};
+  const payload = {app:'diyet-takip', version:2, exportedAt:new Date().toISOString(), data:state, sport:sport};
   const r = await saveFile('diyet-yedek-'+dateStr(new Date())+'.json', JSON.stringify(payload, null, 2), 'application/json');
   say(r === 'declined' ? 'Yedek indirme iptal edildi.' : 'Yedek dosyası hazırlandı: diyet-yedek-'+dateStr(new Date())+'.json');
 };
@@ -1082,14 +1180,16 @@ function normalizeBackup(text){
     out.templates = list;
   }
   const dayList = Object.keys(out.days);
+  const sp = normalizeSport(obj.sport); if(sp.error) return sp;   // eski yedekte sport yoksa boş başlar
   const summary = {
     days: dayList.filter(k=>out.days[k].meals.length).length,
     meals: dayList.reduce((a,k)=>a+out.days[k].meals.length, 0),
     weights: Object.keys(out.history).filter(k=>out.history[k].weight !== undefined).length,
     templates: out.templates ? out.templates.length : null,
+    workouts: sp.workouts.length, measures: sp.measures.length,
     exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt.slice(0,10) : ''
   };
-  return {state:out, summary};
+  return {state:out, sport:sp, summary};
 }
 
 /* ===== JSON yedekleme: içe aktarma (doğrula, onay al, uygula) ===== */
@@ -1106,9 +1206,9 @@ $('importFile').addEventListener('change', e => {
   reader.onload = () => {
     const r = normalizeBackup(String(reader.result));
     if(r.error){ say(r.error+' Mevcut verilere dokunulmadı.'); return; }
-    pendingImport = r.state;
+    pendingImport = r.state; pendingSport = r.sport;
     const sm = r.summary;
-    $('importText').textContent = 'Yedek: '+sm.days+' gün, '+sm.meals+' öğün, '+sm.weights+' kilo kaydı, '+(sm.templates === null ? 'örnek şablonlar' : sm.templates+' şablon')+
+    $('importText').textContent = 'Yedek: '+sm.days+' gün, '+sm.meals+' öğün, '+sm.weights+' kilo kaydı, '+sm.workouts+' antrenman, '+sm.measures+' ölçüm, '+(sm.templates === null ? 'örnek şablonlar' : sm.templates+' şablon')+
       (sm.exportedAt ? ' (dışa aktarma: '+sm.exportedAt+')' : '')+'. Mevcut veriler yedekteki verilerle değiştirilecek, onaylıyor musunuz?';
     $('importBox').hidden = false; say('');
   };
@@ -1119,6 +1219,7 @@ $('importNo').onclick = () => { hideImport(); say('İçe aktarma iptal edildi. M
 $('importYes').onclick = () => {
   if(!pendingImport) return;
   state = pendingImport; pendingImport = null; $('importBox').hidden = true;
+  sport = pendingSport || defaultSport(); pendingSport = null; saveSport();
   Object.keys(state.days).forEach(k=>touchHist(k));
   ensureTemplates(); save();
   curDate = new Date(); $('goalEdit').classList.remove('open'); $('goalMsg').textContent = '';
@@ -1168,7 +1269,7 @@ function setTab(t){
   document.querySelectorAll('.navbtn').forEach(b=>{ if(b.dataset.tab === t) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   if(gridEl) gridEl.scrollLeft = 0;
   window.scrollTo(0, 0);
-  if(t === 'grafik') requestAnimationFrame(renderCharts);   // sekme görünür olunca grafikleri doğru genişlikte yeniden çiz
+  if(t === 'grafik' || t === 'spor') requestAnimationFrame(renderCharts);   // sekme görünür olunca grafikleri doğru genişlikte yeniden çiz
   updateDots();
 }
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click', ()=>setTab(b.dataset.tab)));
@@ -1239,6 +1340,171 @@ $('sAdd').onclick = ()=>{
 };
 ['sName','sKcal','sP','sC','sF'].forEach(i=>$(i).addEventListener('keydown', e=>{ if(e.key === 'Enter') $('sAdd').click(); }));
 try{ matchMedia('(max-width:768px)').addEventListener('change', e=>{ if(!e.matches && $('sheet').classList.contains('open')) closeSheet(); }); }catch(e){}
+
+/* ===== Spor ve vücut ölçümleri modülü ===== */
+const SPORT_KEY = 'diyetTakip.sport.v1';
+const WTYPES = ['Ağırlık','Kardiyo','Ağırlık + Kardiyo'];
+const CACTS = ['Koşu Bandı','Bisiklet','Eliptik','Yürüyüş'];
+const MKEYS = {waist:'Bel', chest:'Göğüs', arm:'Kol', shoulder:'Omuz'};
+const DAYN = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+function defaultSport(){ return {target:4, workouts:[], measures:[]}; }
+function normalizeSport(raw){
+  if(raw === undefined || raw === null) return defaultSport();   // eski yedek: spor verisi yok
+  if(!isObj(raw)) return {error:'Yedekteki spor verisi bozuk.'};
+  const out = defaultSport(), pos = v => (isNum(v) && v > 0) ? v : 0;
+  if(isNum(raw.target)) out.target = Math.min(7, Math.max(1, Math.round(raw.target)));
+  if(raw.workouts !== undefined){
+    if(!Array.isArray(raw.workouts)) return {error:'Yedekteki antrenman kayıtları bozuk.'};
+    raw.workouts.forEach(w=>{
+      if(!isObj(w) || typeof w.date !== 'string' || !DATE_RE.test(w.date)) return;
+      const n = {id:(typeof w.id === 'string' && w.id) ? w.id : uid(), ts:isNum(w.ts) ? w.ts : 0, date:w.date, type:WTYPES.includes(w.type) ? w.type : 'Ağırlık'};
+      if(n.type !== 'Kardiyo'){ n.wDur = pos(w.wDur); n.wArea = typeof w.wArea === 'string' ? w.wArea.slice(0,60) : ''; }
+      if(n.type !== 'Ağırlık'){ n.cAct = CACTS.includes(w.cAct) ? w.cAct : CACTS[0]; n.cDur = pos(w.cDur); n.cInc = (isNum(w.cInc) && w.cInc >= 0) ? w.cInc : 0; n.cSpd = pos(w.cSpd); }
+      out.workouts.push(n);
+    });
+  }
+  if(raw.measures !== undefined){
+    if(!Array.isArray(raw.measures)) return {error:'Yedekteki ölçüm kayıtları bozuk.'};
+    raw.measures.forEach(m=>{
+      if(!isObj(m) || typeof m.date !== 'string' || !DATE_RE.test(m.date)) return;
+      const n = {id:(typeof m.id === 'string' && m.id) ? m.id : uid(), date:m.date};
+      Object.keys(MKEYS).forEach(k=>{ if(isNum(m[k]) && m[k] > 0 && m[k] <= 300) n[k] = m[k]; });
+      if(Object.keys(MKEYS).some(k=>n[k] !== undefined)) out.measures.push(n);
+    });
+  }
+  return out;
+}
+function loadSport(){
+  try{ const r = localStorage.getItem(SPORT_KEY); if(r){ const n = normalizeSport(JSON.parse(r)); if(!n.error) return n; } }catch(e){}
+  return defaultSport();
+}
+function saveSport(){ try{ localStorage.setItem(SPORT_KEY, JSON.stringify(sport)); }catch(e){} }
+let sport = loadSport(), pendingSport = null, msKey = 'waist';
+
+const byNew = (a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts||0) - (a.ts||0);
+const fdate = k => new Date(k+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});
+function weekDates(){
+  const n = new Date(), dow = (n.getDay()+6)%7;   // Pazartesi = 0
+  return Array.from({length:7}, (_,i)=>dateStr(new Date(n.getFullYear(), n.getMonth(), n.getDate()-dow+i)));
+}
+
+/* Haftalık hedef kartı */
+function renderSportWeek(){
+  const wk = weekDates(), today = dateStr(new Date()), done = new Set(sport.workouts.map(w=>w.date));
+  let cnt = 0;
+  $('spWeek').innerHTML = wk.map((k,i)=>{
+    const d = done.has(k); if(d) cnt++;
+    return '<div class="spd'+(d?' done':'')+(k===today?' today':'')+'"><b>'+(d ? '✓' : new Date(k+'T00:00:00').getDate())+'</b><span>'+DAYN[i]+'</span></div>';
+  }).join('');
+  $('spTarget').textContent = sport.target;
+  $('spProg').textContent = 'Bu hafta: '+cnt+' / '+sport.target+' gün tamamlandı'+(cnt >= sport.target ? '. Hedef tamam!' : '');
+  $('spBar').style.width = Math.min(100, cnt/sport.target*100)+'%';
+}
+
+/* Antrenman listesi (yeniden eskiye) */
+function renderSportList(){
+  const L = sport.workouts.slice().sort(byNew);
+  $('spList').innerHTML = L.length ? L.map(w=>{
+    let sub = '';
+    if(w.type !== 'Kardiyo') sub += '<div class="sub">Ağırlık: '+(w.wDur||0)+' dk'+(w.wArea ? ' · '+esc(w.wArea) : '')+'</div>';
+    if(w.type !== 'Ağırlık') sub += '<div class="sub">Kardiyo: '+esc(w.cAct)+' · '+(w.cDur||0)+' dk'+(w.cInc ? ' · eğim '+fmt(w.cInc) : '')+(w.cSpd ? ' · hız '+fmt(w.cSpd) : '')+'</div>';
+    return '<div class="spcard"><div><span class="chip">'+esc(w.type)+'</span> <span class="muted">'+fdate(w.date)+'</span>'+sub+'</div>'+
+      '<button class="del" data-id="'+esc(w.id)+'" aria-label="Antrenmanı sil"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button></div>';
+  }).join('') : '<div class="empty">Henüz antrenman eklenmedi.</div>';
+}
+
+/* Ölçüm rozetleri: son değer + önceki kayda göre fark */
+function renderMeasureBadges(){
+  $('msBadges').innerHTML = Object.keys(MKEYS).map(k=>{
+    const s = sport.measures.filter(m=>m[k] > 0).sort((a,b)=>a.date < b.date ? -1 : 1);
+    if(!s.length) return '<div class="mb"><span class="muted">'+MKEYS[k]+'</span><b>–</b></div>';
+    const last = s[s.length-1][k], prev = s.length > 1 ? s[s.length-2][k] : null;
+    let d = '<span class="delta zero">ilk kayıt</span>';
+    if(prev !== null){
+      const diff = Math.round((last-prev)*10)/10;
+      const cls = diff === 0 ? 'zero' : ((k === 'waist') === (diff < 0) ? 'good' : 'bad');   // Bel azalınca, diğerleri artınca yeşil
+      d = '<span class="delta '+cls+'">'+MKEYS[k]+': '+(diff > 0 ? '+' : '')+diff+' cm</span>';
+    }
+    return '<div class="mb"><span class="muted">'+MKEYS[k]+'</span><b>'+fmt(last)+' cm</b>'+d+'</div>';
+  }).join('');
+}
+
+/* Ölçüm değişim grafiği (mevcut SVG yardımcılarıyla) */
+function renderMeasureChart(){
+  document.querySelectorAll('#msTabs button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.k === msKey)));
+  const pts = sport.measures.filter(m=>m[msKey] > 0).sort((a,b)=>a.date < b.date ? -1 : 1).slice(-30)
+    .map(m=>({t:new Date(m.date+'T00:00:00'), v:m[msKey]}));
+  if(!pts.length){ $('msChart').innerHTML = '<div class="chartempty">'+MKEYS[msKey]+' için henüz ölçüm yok.</div>'; $('msLeg').innerHTML = ''; return; }
+  const vals = pts.map(p=>p.v), mn = Math.min(...vals), mx = Math.max(...vals);
+  const raw = mx - mn + 1, step = raw <= 5 ? 1 : raw <= 10 ? 2 : raw <= 25 ? 5 : 10;
+  const lo = Math.floor((mn-0.3)/step)*step, hi = Math.ceil((mx+0.3)/step)*step;
+  const L = PAD.l + 10, R = SVG_W - PAD.r - 10, n = pts.length, t0 = pts[0].t.getTime(), t1 = pts[n-1].t.getTime();
+  const px = p => n === 1 ? (L+R)/2 : L + (p.t.getTime()-t0)/(t1-t0)*(R-L);
+  let s = gridSvg(lo, hi, step);
+  if(n > 1) s += '<polyline class="line" points="'+pts.map(p=>px(p)+','+sy(p.v,lo,hi)).join(' ')+'"/>';
+  pts.forEach(p=>{ s += '<circle class="pt" cx="'+px(p)+'" cy="'+sy(p.v,lo,hi)+'" r="5"/>'; });
+  const last = pts[n-1], lx = px(last);
+  s += '<text class="val" x="'+lx+'" y="'+(sy(last.v,lo,hi)-11)+'" text-anchor="'+(lx > SVG_W-60 ? 'end' : 'middle')+'">'+fmt(last.v)+' cm</text>';
+  const idx = n <= 5 ? pts.map((_,i)=>i) : [...new Set([0,.25,.5,.75,1].map(f=>Math.round(f*(n-1))))];
+  idx.forEach(i=>{ const p = pts[i]; s += '<text x="'+px(p)+'" y="'+(SVG_H-PAD.b+18)+'" text-anchor="middle">'+p.t.getDate()+'.'+String(p.t.getMonth()+1).padStart(2,'0')+'</text>'; });
+  $('msChart').innerHTML = wrapSvg(s, 'Ölçüm değişim grafiği: '+MKEYS[msKey]);
+  $('msLeg').innerHTML = '<span><i class="sw"></i>'+MKEYS[msKey]+' (cm)</span>'+(n === 1 ? '<span>Çizgi için en az 2 ölçüm gerekir.</span>' : '');
+}
+function renderSport(){ renderSportWeek(); renderSportList(); renderMeasureBadges(); renderMeasureChart(); }
+
+/* Olaylar: hedef */
+$('spMinus').onclick = ()=>{ sport.target = Math.max(1, sport.target-1); saveSport(); renderSportWeek(); };
+$('spPlus').onclick = ()=>{ sport.target = Math.min(7, sport.target+1); saveSport(); renderSportWeek(); };
+
+/* Olaylar: antrenman formu */
+function syncSpType(){ const t = $('spType').value; $('spWBox').hidden = (t === 'Kardiyo'); $('spCBox').hidden = (t === 'Ağırlık'); }
+$('spType').addEventListener('change', syncSpType);
+$('spFill').onclick = ()=>{
+  const last = sport.workouts.filter(w=>w.type !== 'Ağırlık' && w.cDur > 0).sort(byNew)[0];
+  if(!last){ $('spErr').textContent = 'Henüz kayıtlı kardiyo yok.'; return; }
+  $('spErr').textContent = '';
+  $('spCAct').value = last.cAct; $('spCDur').value = last.cDur; $('spCInc').value = last.cInc || ''; $('spCSpd').value = last.cSpd || '';
+};
+$('spAdd').onclick = ()=>{
+  const date = $('spDate').value, type = $('spType').value;
+  if(!DATE_RE.test(date)){ $('spErr').textContent = 'Tarihi seç.'; $('spDate').focus(); return; }
+  const w = {id:uid(), ts:Date.now(), date, type};
+  if(type !== 'Kardiyo'){
+    w.wDur = Math.round(num($('spWDur').value)); w.wArea = $('spWArea').value.trim().slice(0,60);
+    if(!(w.wDur > 0)){ $('spErr').textContent = 'Ağırlık süresini (dk) gir.'; $('spWDur').focus(); return; }
+  }
+  if(type !== 'Ağırlık'){
+    w.cAct = $('spCAct').value; w.cDur = Math.round(num($('spCDur').value)); w.cInc = num($('spCInc').value); w.cSpd = num($('spCSpd').value);
+    if(!(w.cDur > 0)){ $('spErr').textContent = 'Kardiyo süresini (dk) gir.'; $('spCDur').focus(); return; }
+  }
+  $('spErr').textContent = '';
+  sport.workouts.push(w); saveSport();
+  ['spWDur','spWArea'].forEach(i=>$(i).value = '');
+  renderSportWeek(); renderSportList();
+};
+$('spList').addEventListener('click', e=>{
+  const b = e.target.closest('.del'); if(!b) return;
+  sport.workouts = sport.workouts.filter(w=>w.id !== b.dataset.id); saveSport(); renderSportWeek(); renderSportList();
+});
+
+/* Olaylar: ölçümler */
+$('msAdd').onclick = ()=>{
+  const date = $('msDate').value; if(!DATE_RE.test(date)){ $('msErr').textContent = 'Tarihi seç.'; $('msDate').focus(); return; }
+  const vals = {};
+  [['waist','msWaist'],['chest','msChest'],['arm','msArm'],['shoulder','msShoulder']].forEach(([k,id])=>{ const v = num($(id).value); if(v > 0 && v <= 300) vals[k] = v; });
+  if(!Object.keys(vals).length){ $('msErr').textContent = 'En az bir ölçüm gir (0-300 cm).'; return; }
+  $('msErr').textContent = '';
+  const ex = sport.measures.find(m=>m.date === date);   // aynı tarih: dolu alanları güncelle
+  if(ex) Object.assign(ex, vals); else sport.measures.push(Object.assign({id:uid(), date}, vals));
+  saveSport();
+  ['msWaist','msChest','msArm','msShoulder'].forEach(i=>$(i).value = '');
+  renderMeasureBadges(); renderMeasureChart();
+};
+$('msTabs').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; msKey = b.dataset.k; renderMeasureChart(); });
+
+/* Başlangıç değerleri */
+$('spDate').value = $('msDate').value = dateStr(new Date());
+syncSpType();
 
 /* ===== Başlangıç ===== */
 ensureTemplates();
