@@ -1587,6 +1587,97 @@
       color: var(--muted)
     }
 
+    /* ===== Yakılan kalori: rozet, özet satırı, anahtar ===== */
+    .burnbadge {
+      display: inline-block;
+      background: var(--warn-soft);
+      color: var(--ink);
+      border: 1px solid var(--warn);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: .85rem;
+      font-weight: 700
+    }
+
+    .burninfo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      margin-top: 12px;
+      font-size: .92rem
+    }
+
+    .burninfo b {
+      font-size: 1rem
+    }
+
+    .switchrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px
+    }
+
+    .switchrow .txt {
+      flex: 1;
+      min-width: 0
+    }
+
+    .switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      flex: none;
+      margin: 0
+    }
+
+    .switch input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 1
+    }
+
+    .switch i {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--line);
+      transition: background .2s
+    }
+
+    .switch i::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--card);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+      transition: transform .2s
+    }
+
+    .switch input:checked+i {
+      background: var(--green)
+    }
+
+    .switch input:checked+i::after {
+      transform: translateX(22px)
+    }
+
+    .switch input:focus-visible+i {
+      outline: 2px solid var(--green);
+      outline-offset: 2px
+    }
+
     @media (max-width:768px) {
       .bottomnav {
         grid-template-columns: repeat(5, 1fr)
@@ -1658,6 +1749,11 @@
           <div class="stat"><span class="muted">Hedef</span><b id="sGoal">0</b></div>
           <div class="stat"><span class="muted">Alınan</span><b id="sEaten">0</b></div>
           <div class="stat"><span class="muted" id="sRemLabel">Kalan</span><b id="sRem">0</b></div>
+        </div>
+        <div class="burninfo" id="burnInfo">
+          <span>Sporla Yakılan: <b id="sBurn">0</b> kcal</span>
+          <span>Net Kalori: <b id="sNet">0</b> kcal</span>
+          <span class="muted" id="burnMode"></span>
         </div>
         <div class="macros" id="macroChips"></div>
         <div class="muted" id="goalMsg" role="status" style="margin-top:10px"></div>
@@ -1809,6 +1905,8 @@
           <div id="spBar"></div>
         </div>
         <div class="muted" id="spProg" role="status"></div>
+        <div style="margin-top:8px"><span class="burnbadge">Haftalık yakılan: <span id="spWeekBurn">0</span> kcal</span>
+        </div>
       </section>
 
       <!-- ===== Spor: antrenman ekle ve geçmiş ===== -->
@@ -1832,6 +1930,13 @@
                 inputmode="numeric" placeholder="45"></div>
             <div><label for="spWArea">Bölge / not</label><input id="spWArea" maxlength="60"
                 placeholder="Göğüs-Arka Kol"></div>
+            <div class="full"><label for="spWInt">Yoğunluk</label>
+              <select id="spWInt">
+                <option value="Hafif">Hafif (MET 3,5)</option>
+                <option value="Orta" selected>Orta (MET 5,0)</option>
+                <option value="Yoğun">Yoğun (MET 6,0)</option>
+              </select>
+            </div>
           </div>
         </div>
         <div id="spCBox">
@@ -1854,6 +1959,11 @@
             </div>
           </div>
           <button class="btn ghost" id="spFill" style="margin-top:12px">Son Kardiyo Ayarını Doldur</button>
+        </div>
+        <div style="margin-top:14px">
+          <label for="spBurn">Yakılan Kalori (kcal)</label>
+          <input type="number" id="spBurn" min="0" step="1" inputmode="numeric" placeholder="Otomatik hesaplanır">
+          <div class="muted" id="spBurnHint" style="margin-top:4px"></div>
         </div>
         <div style="margin-top:14px"><button class="btn" id="spAdd">Antrenmanı Ekle</button> <span class="muted"
             id="spErr" role="alert"></span></div>
@@ -1920,6 +2030,15 @@
             <circle cx="15" cy="7" r="2" />
             <circle cx="9" cy="17" r="2" />
           </svg>Ayarlar ve veri</h2>
+        <div class="switchrow">
+          <div class="txt"><b>Yakılan kaloriyi günlük yemek hakkıma ekle</b>
+            <div class="muted">Açıkken o gün sporla yakılan kalori günlük hedefe eklenir. Kapalıyken yalnızca bilgi
+              amaçlı görünür.</div>
+          </div>
+          <label class="switch" aria-label="Yakılan kaloriyi günlük yemek hakkıma ekle"><input type="checkbox"
+              id="burnToggle"><i></i></label>
+        </div>
+        <div class="divider"></div>
         <div class="mobile-only mgoal">
           <h3>Hedefler</h3>
           <label for="goalInput2">Günlük kalori hedefi (kcal)</label>
@@ -2081,7 +2200,7 @@
   <script>
     /* ===== Veri katmanı (localStorage) ===== */
     const KEY = 'diyetTakip.v1';
-    function defaults() { return { goal: 2000, weight: { start: '', current: '', goal: '' }, days: {}, history: {}, calc: {}, macroGoal: null, templates: null }; }
+    function defaults() { return { goal: 2000, weight: { start: '', current: '', goal: '' }, days: {}, history: {}, calc: {}, macroGoal: null, templates: null, burnAdd: false }; }
     function load() {
       try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); return Object.assign(defaults(), d); } } catch (e) { }
       return defaults();
@@ -2132,7 +2251,8 @@
     function renderSummary() {
       const d = day();
       const eaten = d.meals.reduce((a, m) => a + m.kcal, 0);
-      const goal = state.goal;
+      const burned = burnedOn(dateStr(curDate));
+      const goal = state.goal + (state.burnAdd ? burned : 0);   // toggle açıksa spor kalorisi hakka eklenir
       const rem = goal - eaten;
       $('eaten').textContent = eaten; $('goalTxt').textContent = goal;
       $('sGoal').textContent = goal; $('sEaten').textContent = eaten;
@@ -2152,6 +2272,10 @@
         return '<div class="mrow"><div class="mtop"><span>' + n + '</span><b>' + v + (mg ? ' / ' + mg[k] : '') + ' g</b></div>' + (mg ? '<div class="mbar"><div style="width:' + pct + '%"></div></div>' : '') + '</div>';
       }).join('') + (mg ? '' : '<div class="muted">Makro hedefi için Ayarlar sekmesinden hesaplayıcıyı kullan.</div>');
       if (document.activeElement !== $('goalInput2')) $('goalInput2').value = state.goal;
+      $('sBurn').textContent = burned;
+      $('sNet').textContent = eaten - burned;
+      $('burnMode').textContent = state.burnAdd ? '(günlük hakka ekleniyor)' : '(yalnızca bilgi)';
+      $('burnToggle').checked = !!state.burnAdd;
     }
 
     /* ===== Öğün listesi ===== */
@@ -2623,6 +2747,7 @@
         }
         out.templates = list;
       }
+      if (d.burnAdd === true) out.burnAdd = true;   // eski yedeklerde alan yoksa KAPALI kalır
       const dayList = Object.keys(out.days);
       const sp = normalizeSport(obj.sport); if (sp.error) return sp;   // eski yedekte sport yoksa boş başlar
       const summary = {
@@ -2791,6 +2916,8 @@
     const CACTS = ['Koşu Bandı', 'Bisiklet', 'Eliptik', 'Yürüyüş'];
     const MKEYS = { waist: 'Bel', chest: 'Göğüs', arm: 'Kol', shoulder: 'Omuz' };
     const DAYN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    const WINT = { 'Hafif': 3.5, 'Orta': 5.0, 'Yoğun': 6.0 };            // ağırlık antrenmanı MET
+    const CMET = { 'Bisiklet': 7.0, 'Eliptik': 6.5, 'Yürüyüş': 3.8 };    // diğer kardiyo MET
     function defaultSport() { return { target: 4, workouts: [], measures: [] }; }
     function normalizeSport(raw) {
       if (raw === undefined || raw === null) return defaultSport();   // eski yedek: spor verisi yok
@@ -2802,8 +2929,9 @@
         raw.workouts.forEach(w => {
           if (!isObj(w) || typeof w.date !== 'string' || !DATE_RE.test(w.date)) return;
           const n = { id: (typeof w.id === 'string' && w.id) ? w.id : uid(), ts: isNum(w.ts) ? w.ts : 0, date: w.date, type: WTYPES.includes(w.type) ? w.type : 'Ağırlık' };
-          if (n.type !== 'Kardiyo') { n.wDur = pos(w.wDur); n.wArea = typeof w.wArea === 'string' ? w.wArea.slice(0, 60) : ''; }
+          if (n.type !== 'Kardiyo') { n.wDur = pos(w.wDur); n.wArea = typeof w.wArea === 'string' ? w.wArea.slice(0, 60) : ''; n.wInt = WINT[w.wInt] ? w.wInt : 'Orta'; }
           if (n.type !== 'Ağırlık') { n.cAct = CACTS.includes(w.cAct) ? w.cAct : CACTS[0]; n.cDur = pos(w.cDur); n.cInc = (isNum(w.cInc) && w.cInc >= 0) ? w.cInc : 0; n.cSpd = pos(w.cSpd); }
+          n.burnedCalories = (isNum(w.burnedCalories) && w.burnedCalories >= 0) ? Math.round(w.burnedCalories) : 0;   // eski kayıtlarda 0
           out.workouts.push(n);
         });
       }
@@ -2843,6 +2971,7 @@
       $('spTarget').textContent = sport.target;
       $('spProg').textContent = 'Bu hafta: ' + cnt + ' / ' + sport.target + ' gün tamamlandı' + (cnt >= sport.target ? '. Hedef tamam!' : '');
       $('spBar').style.width = Math.min(100, cnt / sport.target * 100) + '%';
+      $('spWeekBurn').textContent = sport.workouts.filter(w => wk.includes(w.date)).reduce((a, w) => a + (w.burnedCalories || 0), 0);
     }
 
     /* Antrenman listesi (yeniden eskiye) */
@@ -2852,7 +2981,8 @@
         let sub = '';
         if (w.type !== 'Kardiyo') sub += '<div class="sub">Ağırlık: ' + (w.wDur || 0) + ' dk' + (w.wArea ? ' · ' + esc(w.wArea) : '') + '</div>';
         if (w.type !== 'Ağırlık') sub += '<div class="sub">Kardiyo: ' + esc(w.cAct) + ' · ' + (w.cDur || 0) + ' dk' + (w.cInc ? ' · eğim ' + fmt(w.cInc) : '') + (w.cSpd ? ' · hız ' + fmt(w.cSpd) : '') + '</div>';
-        return '<div class="spcard"><div><span class="chip">' + esc(w.type) + '</span> <span class="muted">' + fdate(w.date) + '</span>' + sub + '</div>' +
+        return '<div class="spcard"><div><span class="chip">' + esc(w.type) + '</span> <span class="muted">' + fdate(w.date) + '</span>' + sub +
+          (w.burnedCalories > 0 ? '<div style="margin-top:6px"><span class="burnbadge">🔥 ' + w.burnedCalories + ' kcal yakıldı</span></div>' : '') + '</div>' +
           '<button class="del" data-id="' + esc(w.id) + '" aria-label="Antrenmanı sil"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg></button></div>';
       }).join('') : '<div class="empty">Henüz antrenman eklenmedi.</div>';
     }
@@ -2922,13 +3052,17 @@
         if (!(w.cDur > 0)) { $('spErr').textContent = 'Kardiyo süresini (dk) gir.'; $('spCDur').focus(); return; }
       }
       $('spErr').textContent = '';
+      if (type !== 'Kardiyo') w.wInt = $('spWInt').value;
+      const bv = $('spBurn').value;   // elle girilen değer varsa o, yoksa otomatik hesap
+      w.burnedCalories = bv !== '' ? Math.max(0, Math.round(num(bv))) : calcBurn(type, w, userWeight());
       sport.workouts.push(w); saveSport();
       ['spWDur', 'spWArea'].forEach(i => $(i).value = '');
-      renderSportWeek(); renderSportList();
+      spBurnManual = false; $('spBurn').value = ''; updateBurn();
+      renderSportWeek(); renderSportList(); renderSummary();
     };
     $('spList').addEventListener('click', e => {
       const b = e.target.closest('.del'); if (!b) return;
-      sport.workouts = sport.workouts.filter(w => w.id !== b.dataset.id); saveSport(); renderSportWeek(); renderSportList();
+      sport.workouts = sport.workouts.filter(w => w.id !== b.dataset.id); saveSport(); renderSportWeek(); renderSportList(); renderSummary();
     });
 
     /* Olaylar: ölçümler */
@@ -2949,6 +3083,56 @@
     /* Başlangıç değerleri */
     $('spDate').value = $('msDate').value = dateStr(new Date());
     syncSpType();
+
+    /* ===== Yakılan kalori motoru ===== */
+    let spBurnManual = false;
+    function userWeight() { const w = parseFloat(state.weight.current); return (isFinite(w) && w > 0) ? w : 75; }
+    function burnedOn(k) { return sport.workouts.filter(w => w.date === k).reduce((a, w) => a + (w.burnedCalories || 0), 0); }
+
+    /* o: { wDur, wInt, cAct, cDur, cInc, cSpd } */
+    function calcBurn(type, o, kg) {
+      let total = 0;
+      if (type !== 'Kardiyo') {                                   // Ağırlık: MET * kg * saat
+        const met = WINT[o.wInt] || WINT['Orta'];
+        total += met * kg * ((o.wDur || 0) / 60);
+      }
+      if (type !== 'Ağırlık') {
+        const dur = o.cDur || 0;
+        if (o.cAct === 'Koşu Bandı') {                            // ACSM
+          const spd = o.cSpd || 0;
+          if (spd > 0 && dur > 0) {
+            const v = spd * 16.667, g = (o.cInc || 0) / 100;
+            const vo2 = spd <= 7.5 ? 3.5 + 0.1 * v + 1.8 * v * g : 3.5 + 0.2 * v + 0.9 * v * g;
+            total += ((vo2 * kg) / 200) * dur;
+          }
+        } else {
+          total += (CMET[o.cAct] || 0) * kg * (dur / 60);
+        }
+      }
+      return Math.round(total);
+    }
+
+    function updateBurn() {
+      if (spBurnManual) { $('spBurnHint').textContent = 'Elle girildi. Otomatiğe dönmek için kutuyu boşalt.'; return; }
+      const kg = userWeight();
+      const v = calcBurn($('spType').value, {
+        wDur: num($('spWDur').value), wInt: $('spWInt').value, cAct: $('spCAct').value,
+        cDur: num($('spCDur').value), cInc: num($('spCInc').value), cSpd: num($('spCSpd').value)
+      }, kg);
+      $('spBurn').value = v > 0 ? v : '';
+      $('spBurnHint').textContent = 'Otomatik hesaplandı (' + fmt(kg) + ' kg ile). İstersen elle değiştirebilirsin.';
+    }
+    ['spType', 'spWDur', 'spWInt', 'spCAct', 'spCDur', 'spCInc', 'spCSpd'].forEach(id => {
+      $(id).addEventListener('input', updateBurn); $(id).addEventListener('change', updateBurn);
+    });
+    $('spFill').addEventListener('click', () => setTimeout(updateBurn, 0));   // "Son Kardiyo Ayarını Doldur" sonrası yenile
+    $('wCur').addEventListener('input', updateBurn);                          // kilo değişince önizleme güncellensin
+    $('spBurn').addEventListener('input', () => {
+      spBurnManual = $('spBurn').value !== '';
+      $('spBurnHint').textContent = spBurnManual ? 'Elle girildi. Otomatiğe dönmek için kutuyu boşalt.' : 'Kutu boş: kaydederken otomatik hesaplanır.';
+    });
+    $('burnToggle').addEventListener('change', () => { state.burnAdd = $('burnToggle').checked; save(); renderSummary(); });
+    updateBurn();
 
     /* ===== Başlangıç ===== */
     ensureTemplates();

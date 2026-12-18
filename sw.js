@@ -1,4 +1,4 @@
-const CACHE_NAME = "diyet-takip-v2";
+const CACHE_NAME = "diyet-takip-v3";
 const ASSETS = [
   "./",
   "./index.html",
