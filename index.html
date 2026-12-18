@@ -4,9 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <title>Diyet ve Kalori Takibi</title>
-  <meta name="claude:search"
-    content="Kişisel diyet ve kalori takip uygulaması. Günlük kalori hedefi, öğün ekleme, kilo ilerlemesi, su ve egzersiz takibi yapılır. Açık renkli, yeşil vurgulu, yuvarlak kartlı sade bir arayüzü vardır. Kalori sayacı veya beslenme günlüğü olarak da bilinir.">
+  <meta name="description"
+    content="Kişisel diyet ve kalori takip uygulaması. Günlük kalori hedefi, öğün ekleme, kilo ilerlemesi, su, spor, barkod ve fotoğrafla kalori takibi.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3f9b6a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
   <style>
     /* ===== Renk ve tipografi değişkenleri ===== */
@@ -339,6 +344,11 @@
       background: var(--green-dark)
     }
 
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
     .btn.ghost {
       background: var(--green-soft);
       color: var(--green-dark)
@@ -358,6 +368,13 @@
 
     .mealform .full {
       grid-column: 1/-1
+    }
+
+    .mealact {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
     }
 
     .macrorow {
@@ -663,7 +680,7 @@
       background: var(--line)
     }
 
-    /* ===== Hesaplayıcı modalı ===== */
+    /* ===== Hesaplayıcı ve diğer modallar ===== */
     dialog.modal {
       border: 0;
       border-radius: 22px;
@@ -974,7 +991,15 @@
       margin-top: 14px
     }
 
-    .mgoal h3 {
+    .sheet-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px
+    }
+
+    .mgoal h3,
+    .setsub {
       margin: 0 0 10px;
       font-size: .95rem
     }
@@ -1176,7 +1201,7 @@
         align-items: center;
         justify-content: center;
         min-height: 48px;
-        padding: 0 20px
+        padding: 0 16px
       }
 
       .linkbtn {
@@ -1240,7 +1265,7 @@
       /* Alt gezinme çubuğu */
       .bottomnav {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         position: fixed;
         left: 0;
         right: 0;
@@ -1258,7 +1283,7 @@
         background: transparent;
         color: var(--muted);
         font: inherit;
-        font-size: .72rem;
+        font-size: .68rem;
         font-weight: 600;
         min-height: 60px;
         display: flex;
@@ -1415,7 +1440,7 @@
         transform: translate(-50%, 0)
       }
 
-      /* Hesaplayıcı penceresi mobilde alttan açılır */
+      /* Modallar mobilde alttan açılır */
       dialog.modal {
         margin: auto 0 0;
         max-width: 100%;
@@ -1680,14 +1705,6 @@
     }
 
     @media (max-width:768px) {
-      .bottomnav {
-        grid-template-columns: repeat(5, 1fr)
-      }
-
-      .navbtn {
-        font-size: .68rem
-      }
-
       body[data-tab="spor"] .grid>section[data-tab="spor"] {
         display: block
       }
@@ -1732,6 +1749,89 @@
     .bcrow>div {
       flex: 1;
       min-width: 0
+    }
+
+    /* ===== Yapay Zeka (Fotoğraf Analizi) ===== */
+    .aibox {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px
+    }
+
+    .keywrap {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .keywrap input {
+      background: var(--card);
+      flex: 1
+    }
+
+    .aibox input {
+      background: var(--card)
+    }
+
+    .aiprev {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      margin-top: 12px;
+      display: block
+    }
+
+    .aiprev[hidden],
+    #aiNoKey[hidden],
+    #aiRes[hidden],
+    #aiNote[hidden] {
+      display: none
+    }
+
+    .ai-item {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px
+    }
+
+    .ai-item input {
+      background: var(--card)
+    }
+
+    .ai-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px
+    }
+
+    .ai-nums {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px
+    }
+
+    .ai-spin {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--line);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: -3px;
+      margin-right: 6px
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
     }
   </style>
   <script>
@@ -1901,8 +2001,12 @@
             <div><label for="mF">Yağ (g)</label><input type="number" id="mF" min="0" step="0.1" inputmode="decimal"
                 placeholder="isteğe bağlı"></div>
           </div>
-          <div class="full"><button class="btn" id="mAdd">Öğün ekle</button> <button class="btn ghost" id="mScan"
-              type="button">Barkod Okut</button> <span class="muted" id="mErr" role="alert"></span></div>
+          <div class="full mealact">
+            <button class="btn" id="mAdd">Öğün ekle</button>
+            <button class="btn ghost" id="mScan" type="button">Barkod Okut</button>
+            <button class="btn ghost" id="mPhoto" type="button">Fotoğrafla Hesapla</button>
+            <span class="muted" id="mErr" role="alert"></span>
+          </div>
         </div>
         <div id="mealList"></div>
       </section>
@@ -2068,6 +2172,34 @@
             <circle cx="15" cy="7" r="2" />
             <circle cx="9" cy="17" r="2" />
           </svg>Ayarlar ve veri</h2>
+
+        <!-- Yapay Zeka (Fotoğraf Analizi) Ayarları -->
+        <div class="aibox" id="aiSettingsBox">
+          <h3 class="setsub">Yapay Zeka (Fotoğraf Analizi)</h3>
+          <p class="muted" style="margin:0 0 12px">Tabak fotoğrafından kalori hesaplamak için kendi Gemini API
+            anahtarını
+            (aistudio.google.com) buraya gir. Anahtar yalnızca bu cihazda saklanır ve JSON yedeğine dahil edilmez.</p>
+          <div class="fgrid">
+            <div class="full">
+              <label for="aiKey">Gemini API Anahtarı</label>
+              <div class="keywrap">
+                <input type="password" id="aiKey" autocomplete="off" placeholder="AIza...">
+                <button class="btn ghost" id="aiKeyEye" type="button" aria-label="Anahtarı göster">Göster</button>
+              </div>
+            </div>
+            <div class="full">
+              <label for="aiModel">Model Adı</label>
+              <input type="text" id="aiModel" autocomplete="off" placeholder="gemini-2.5-flash">
+            </div>
+          </div>
+          <div class="setrow" style="margin-top:12px">
+            <button class="btn" id="aiSave" type="button">API Ayarlarını Kaydet</button>
+            <button class="btn ghost" id="aiClear" type="button">Anahtarı Sil</button>
+          </div>
+          <div class="muted" id="aiSetMsg" role="status" style="margin-top:8px"></div>
+        </div>
+
+        <div class="divider"></div>
         <div class="switchrow">
           <div class="txt"><b>Yakılan kaloriyi günlük yemek hakkıma ekle</b>
             <div class="muted">Açıkken o gün sporla yakılan kalori günlük hedefe eklenir. Kapalıyken yalnızca bilgi
@@ -2167,7 +2299,11 @@
         <div><label for="sF">Yağ (g)</label><input type="number" id="sF" min="0" step="0.1" inputmode="decimal"
             placeholder="isteğe bağlı"></div>
       </div>
-      <div><button class="btn ghost" id="sScan" type="button" style="width:100%;margin-bottom:10px">Barkod Okut</button>
+      <div>
+        <div class="sheet-tools">
+          <button class="btn ghost" id="sScan" type="button">Barkod Okut</button>
+          <button class="btn ghost" id="sPhoto" type="button">Fotoğrafla Hesapla</button>
+        </div>
         <button class="btn" id="sAdd" style="width:100%">Öğün ekle</button>
         <div class="muted" id="sErr" role="alert" style="margin-top:6px"></div>
       </div>
@@ -2205,6 +2341,51 @@
         <div><label for="bcManual">Barkod numarasını elle gir</label><input id="bcManual" inputmode="numeric"
             maxlength="14" placeholder="Örn. 8690504000000" autocomplete="off"></div>
         <button class="btn" id="bcSearch" type="button">Ara</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== Fotoğrafla Kalori Hesapla (AI modal) ===== -->
+  <dialog class="modal" id="aiDlg" aria-labelledby="aiTitle">
+    <div class="mbody">
+      <div class="mhead">
+        <h2 id="aiTitle"><svg class="i" viewBox="0 0 24 24">
+            <path d="M4 8a2 2 0 0 1 2-2h2l2-2h4l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>Fotoğrafla Kalori Hesapla</h2>
+        <button class="iconbtn" id="aiClose" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg></button>
+      </div>
+
+      <div class="note" id="aiNoKey" hidden>
+        <div>Bu özelliği kullanmak için önce Ayarlar sekmesinden ücretsiz Gemini API anahtarını girmen gerekiyor.</div>
+        <button class="btn" id="aiGoSet" type="button" style="margin-top:10px">Ayarlara Git</button>
+      </div>
+
+      <div id="aiBody">
+        <input type="file" id="aiFile" accept="image/*" hidden>
+        <button class="btn ghost" id="aiPick" type="button" style="width:100%">Fotoğraf Çek veya Galeriden Seç</button>
+        <img id="aiPrev" class="aiprev" alt="Seçilen yemek fotoğrafı" hidden>
+        <div style="margin-top:12px">
+          <label for="aiHint">İsteğe bağlı not (doğruluğu artırır)</label>
+          <input id="aiHint" maxlength="160" placeholder="Örn. yarım porsiyon, az yağlı, 150g tavuk göğsü">
+        </div>
+        <button class="btn" id="aiRun" type="button" style="width:100%;margin-top:12px" disabled>Kaloriyi
+          Hesapla</button>
+        <div class="muted" id="aiStatus" role="status" style="margin-top:10px"></div>
+
+        <div id="aiRes" hidden>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b>Tespit Edilen Yemekler</b>
+            <span class="muted">Eklenecek öğün: <b id="aiCatLbl">Kahvaltı</b></span>
+          </div>
+          <div class="note" id="aiNote" hidden></div>
+          <div id="aiItems"></div>
+          <div class="macros" id="aiTot"></div>
+          <button class="btn" id="aiApply" type="button" style="width:100%;margin-top:14px">Seçili Öğüne Ekle</button>
+        </div>
       </div>
     </div>
   </dialog>
@@ -2325,7 +2506,7 @@
       const d = day();
       const eaten = d.meals.reduce((a, m) => a + m.kcal, 0);
       const burned = burnedOn(dateStr(curDate));
-      const goal = state.goal + (state.burnAdd ? burned : 0);   // toggle açıksa spor kalorisi hakka eklenir
+      const goal = state.goal + (state.burnAdd ? burned : 0);
       const rem = goal - eaten;
       $('eaten').textContent = eaten; $('goalTxt').textContent = goal;
       $('sGoal').textContent = goal; $('sEaten').textContent = eaten;
@@ -2339,10 +2520,9 @@
       const mg = state.macroGoal, t = k => sum(k) + (mg ? ' / ' + mg[k] : '') + ' g';
       $('macroChips').innerHTML =
         '<span class="chip">Protein ' + t('p') + '</span><span class="chip">Karbonhidrat ' + t('c') + '</span><span class="chip">Yağ ' + t('f') + '</span>';
-      /* Mobil makro kartı ve ayarlar sekmesindeki hedef alanı */
       $('macroRows').innerHTML = [['Protein', 'p'], ['Karbonhidrat', 'c'], ['Yağ', 'f']].map(([n, k]) => {
-        const v = sum(k), pct = (mg && mg[k] > 0) ? Math.min(100, v / mg[k] * 100) : 0;
-        return '<div class="mrow"><div class="mtop"><span>' + n + '</span><b>' + v + (mg ? ' / ' + mg[k] : '') + ' g</b></div>' + (mg ? '<div class="mbar"><div style="width:' + pct + '%"></div></div>' : '') + '</div>';
+        const v = sum(k), mpct = (mg && mg[k] > 0) ? Math.min(100, v / mg[k] * 100) : 0;
+        return '<div class="mrow"><div class="mtop"><span>' + n + '</span><b>' + v + (mg ? ' / ' + mg[k] : '') + ' g</b></div>' + (mg ? '<div class="mbar"><div style="width:' + mpct + '%"></div></div>' : '') + '</div>';
       }).join('') + (mg ? '' : '<div class="muted">Makro hedefi için Ayarlar sekmesinden hesaplayıcıyı kullan.</div>');
       if (document.activeElement !== $('goalInput2')) $('goalInput2').value = state.goal;
       $('sBurn').textContent = burned;
@@ -2439,7 +2619,7 @@
     $('wMinus').onclick = () => { const d = day(); d.water = Math.max(0, d.water - 1); save(); renderWater(); };
     $('exNote').addEventListener('input', () => { day().exercise = $('exNote').value; save(); });
 
-    /* ===== Grafikler (saf SVG, harici kütüphane gerekmez) ===== */
+    /* ===== Grafikler (saf SVG) ===== */
     const SVG_W = 480, SVG_H = 260, PAD = { l: 46, r: 14, t: 22, b: 34 };
     function sy(v, lo, hi) { return PAD.t + (SVG_H - PAD.t - PAD.b) * (1 - (v - lo) / (hi - lo)); }
     function gridSvg(lo, hi, step) {
@@ -2452,7 +2632,6 @@
     }
     function wrapSvg(inner, label) { return '<svg class="chart" viewBox="0 0 ' + SVG_W + ' ' + SVG_H + '" role="img" aria-label="' + label + '">' + inner + '</svg>'; }
 
-    /* Son 7 günlük kalori sütun grafiği + kesikli hedef çizgisi */
     function renderKcalChart() {
       const now = new Date(), days = [];
       for (let i = 6; i >= 0; i--) {
@@ -2475,7 +2654,6 @@
       $('legKcal').innerHTML = '<span><i class="sw"></i>Hedef altında</span><span><i class="sw over"></i>Hedef üstünde</span><span><i class="sw dash"></i>Hedef: ' + goal + ' kcal</span>';
     }
 
-    /* Tarihe göre kilo çizgi grafiği + kesikli hedef kilo çizgisi */
     function renderWeightChart() {
       const pts = Object.keys(state.history).filter(k => isFinite(state.history[k].weight)).sort().slice(-30)
         .map(k => ({ t: new Date(k + 'T00:00:00'), v: state.history[k].weight }));
@@ -2538,7 +2716,7 @@
       const b = $('resetBtn');
       if (!b.dataset.arm) {
         b.dataset.arm = '1'; b.textContent = 'Emin misin? Silmek için tekrar tıkla';
-        say('Tüm öğün, kilo, su ve geçmiş kayıtları silinecek.');
+        say('Tüm öğün, kilo, su ve geçmiş kayıtları silinecek (API anahtarına dokunulmaz).');
         resetTimer = setTimeout(() => { disarm(); say(''); }, 5000); return;
       }
       disarm();
@@ -2549,7 +2727,7 @@
     };
 
     /* ===== Kalori ve makro hesaplayıcı (Mifflin-St Jeor) ===== */
-    const ACT = [1.2, 1.375, 1.55, 1.725];   // hareketsiz, 1-3 gün, 3-5 gün, çok aktif
+    const ACT = [1.2, 1.375, 1.55, 1.725];
     const dlg = $('calcDlg');
     let calcResult = null;
     function closeCalc() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
@@ -2571,9 +2749,9 @@
       if (err) { $('cRes').hidden = true; calcResult = null; return; }
       state.calc = { age, sex, height: h, weight: w, act: String(ai), goal }; save();
 
-      const bmr = 10 * w + 6.25 * h - 5 * age + (sex === 'm' ? 5 : -161);   // Mifflin-St Jeor
+      const bmr = 10 * w + 6.25 * h - 5 * age + (sex === 'm' ? 5 : -161);
       const tdee = bmr * ACT[ai];
-      const floor = sex === 'm' ? 1500 : 1200;                         // genel sağlıklı alt sınır
+      const floor = sex === 'm' ? 1500 : 1200;
       const notes = [];
       let target = tdee;
       if (goal === 'lose') {
@@ -2587,7 +2765,6 @@
       if (age < 18) notes.push('Bu denklem yetişkinler için geliştirildi. 18 yaşından küçükler için bir uzmana danış.');
       target = Math.round(target / 10) * 10;
 
-      // Makrolar: protein kg başına (en fazla %30 kalori), yağ %25 kalori, kalan karbonhidrat
       const perKg = goal === 'lose' ? 2.0 : goal === 'gain' ? 1.8 : 1.6;
       const p = Math.min(Math.round(w * perKg), Math.round(target * 0.30 / 4));
       const f = Math.round(target * 0.25 / 9);
@@ -2607,7 +2784,6 @@
       $(id).addEventListener('input', () => { $('cRes').hidden = true; calcResult = null; });
       $(id).addEventListener('keydown', e => { if (e.key === 'Enter') calcRun(); });
     });
-    /* Sonucu ana panele aktar: günlük kalori ve makro hedefi */
     $('calcApply').onclick = () => {
       if (!calcResult) return;
       state.goal = calcResult.target;
@@ -2642,7 +2818,6 @@
       }).join('') : '<span class="muted">Şablon yok. <button class="linkbtn" data-restore="1" style="display:inline">Örnekleri geri yükle</button></span>';
     }
 
-    /* Şablonu seçili öğüne, seçili çarpanla ekle */
     function addTemplate(id) {
       const t = state.templates.find(x => x.id === id); if (!t) return;
       const cat = $('mCat').value, d = day();
@@ -2664,7 +2839,6 @@
     $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tMult = parseFloat(b.dataset.m); renderTemplates(); });
     $('mCat').addEventListener('change', renderTemplates);
 
-    /* Yeni şablon formu */
     $('tmplToggle').onclick = () => {
       const open = $('tmplForm').classList.toggle('open');
       $('tmplToggle').setAttribute('aria-expanded', String(open));
@@ -2716,11 +2890,11 @@
       const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
-      renderThemeBtn();   // grafikler CSS değişkenleri kullandığı için otomatik yeni renklere geçer
+      renderThemeBtn();
     };
     try { matchMedia('(prefers-color-scheme:dark)').addEventListener('change', renderThemeBtn); } catch (e) { }
 
-    /* ===== Dosya kaydetme (önizlemede downloads yeteneği, yerel dosyada klasik indirme) ===== */
+    /* ===== Dosya kaydetme ===== */
     async function saveFile(name, data, mime) {
       try {
         if (window.claude && typeof window.claude.use === 'function') {
@@ -2735,7 +2909,7 @@
       return 'saved';
     }
 
-    /* ===== JSON yedekleme: dışa aktarma ===== */
+    /* ===== JSON yedekleme: dışa aktarma (API anahtarı dahil edilmez) ===== */
     $('exportBtn').onclick = async () => {
       const payload = { app: 'diyet-takip', version: 2, exportedAt: new Date().toISOString(), data: state, sport: sport };
       const r = await saveFile('diyet-yedek-' + dateStr(new Date()) + '.json', JSON.stringify(payload, null, 2), 'application/json');
@@ -2820,9 +2994,9 @@
         }
         out.templates = list;
       }
-      if (d.burnAdd === true) out.burnAdd = true;   // eski yedeklerde alan yoksa KAPALI kalır
+      if (d.burnAdd === true) out.burnAdd = true;
       const dayList = Object.keys(out.days);
-      const sp = normalizeSport(obj.sport); if (sp.error) return sp;   // eski yedekte sport yoksa boş başlar
+      const sp = normalizeSport(obj.sport); if (sp.error) return sp;
       const summary = {
         days: dayList.filter(k => out.days[k].meals.length).length,
         meals: dayList.reduce((a, k) => a + out.days[k].meals.length, 0),
@@ -2834,7 +3008,7 @@
       return { state: out, sport: sp, summary };
     }
 
-    /* ===== JSON yedekleme: içe aktarma (doğrula, onay al, uygula) ===== */
+    /* ===== JSON yedekleme: içe aktarma ===== */
     let pendingImport = null;
     function hideImport() { pendingImport = null; $('importBox').hidden = true; }
     $('importBtn').onclick = () => $('importFile').click();
@@ -2855,7 +3029,7 @@
         $('importBox').hidden = false; say('');
       };
       reader.readAsText(file);
-      e.target.value = '';   // aynı dosya tekrar seçilebilsin
+      e.target.value = '';
     });
     $('importNo').onclick = () => { hideImport(); say('İçe aktarma iptal edildi. Mevcut verilere dokunulmadı.'); };
     $('importYes').onclick = () => {
@@ -2869,10 +3043,10 @@
       say('Yedek geri yüklendi. Arayüz ve grafikler güncellendi.');
     };
 
-    /* ===== CSV rapor (Excel, UTF-8 BOM, noktalı virgül ayırıcı) ===== */
+    /* ===== CSV rapor ===== */
     function csvCell(v) {
       let t = (v === undefined || v === null) ? '' : String(v);
-      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;                 // Excel formül enjeksiyonuna karşı
+      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
       return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
     }
     const numTR = v => v ? String(fmt(v)).replace('.', ',') : '';
@@ -2911,7 +3085,7 @@
       document.querySelectorAll('.navbtn').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       if (gridEl) gridEl.scrollLeft = 0;
       window.scrollTo(0, 0);
-      if (t === 'grafik' || t === 'spor') requestAnimationFrame(renderCharts);   // sekme görünür olunca grafikleri doğru genişlikte yeniden çiz
+      if (t === 'grafik' || t === 'spor') requestAnimationFrame(renderCharts);
       updateDots();
     }
     document.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -2922,13 +3096,11 @@
     window.addEventListener('orientationchange', refreshLayout);
     try { if ('ResizeObserver' in window) { let lastW = 0; new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w && w !== lastW) { lastW = w; refreshLayout(); } }).observe($('chartKcal')); } } catch (e) { }
 
-    /* Öğün kategorisi seçici (Öğünler sekmesi) */
     $('catPills').addEventListener('click', e => {
       const b = e.target.closest('.pill'); if (!b) return;
       $('mCat').value = b.dataset.cat; renderTemplates();
     });
 
-    /* Ayarlar sekmesi: günlük hedef ve hesaplayıcı */
     $('goalSave2').onclick = () => {
       const v = Math.round(num($('goalInput2').value));
       if (v < 500) { $('goalMsg2').textContent = 'Hedefi en az 500 kcal olarak gir.'; $('goalInput2').focus(); return; }
@@ -2938,11 +3110,9 @@
     };
     $('calcOpen2').onclick = openCalc;
 
-    /* Bildirim */
     let toastTimer;
     function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
-    /* Hızlı öğün penceresi (bottom sheet) */
     let sheetCat = 'Kahvaltı';
     function renderSheetCats() { $('sCats').innerHTML = CATS.map(c => '<button class="pill" data-cat="' + esc(c) + '" aria-pressed="' + (c === sheetCat) + '">' + esc(c) + '</button>').join(''); }
     $('sCats').addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b) return; sheetCat = b.dataset.cat; renderSheetCats(); });
@@ -2989,11 +3159,11 @@
     const CACTS = ['Koşu Bandı', 'Bisiklet', 'Eliptik', 'Yürüyüş'];
     const MKEYS = { waist: 'Bel', chest: 'Göğüs', arm: 'Kol', shoulder: 'Omuz' };
     const DAYN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-    const WINT = { 'Hafif': 3.5, 'Orta': 5.0, 'Yoğun': 6.0 };            // ağırlık antrenmanı MET
-    const CMET = { 'Bisiklet': 7.0, 'Eliptik': 6.5, 'Yürüyüş': 3.8 };    // diğer kardiyo MET
+    const WINT = { 'Hafif': 3.5, 'Orta': 5.0, 'Yoğun': 6.0 };
+    const CMET = { 'Bisiklet': 7.0, 'Eliptik': 6.5, 'Yürüyüş': 3.8 };
     function defaultSport() { return { target: 4, workouts: [], measures: [] }; }
     function normalizeSport(raw) {
-      if (raw === undefined || raw === null) return defaultSport();   // eski yedek: spor verisi yok
+      if (raw === undefined || raw === null) return defaultSport();
       if (!isObj(raw)) return { error: 'Yedekteki spor verisi bozuk.' };
       const out = defaultSport(), pos = v => (isNum(v) && v > 0) ? v : 0;
       if (isNum(raw.target)) out.target = Math.min(7, Math.max(1, Math.round(raw.target)));
@@ -3004,7 +3174,7 @@
           const n = { id: (typeof w.id === 'string' && w.id) ? w.id : uid(), ts: isNum(w.ts) ? w.ts : 0, date: w.date, type: WTYPES.includes(w.type) ? w.type : 'Ağırlık' };
           if (n.type !== 'Kardiyo') { n.wDur = pos(w.wDur); n.wArea = typeof w.wArea === 'string' ? w.wArea.slice(0, 60) : ''; n.wInt = WINT[w.wInt] ? w.wInt : 'Orta'; }
           if (n.type !== 'Ağırlık') { n.cAct = CACTS.includes(w.cAct) ? w.cAct : CACTS[0]; n.cDur = pos(w.cDur); n.cInc = (isNum(w.cInc) && w.cInc >= 0) ? w.cInc : 0; n.cSpd = pos(w.cSpd); }
-          n.burnedCalories = (isNum(w.burnedCalories) && w.burnedCalories >= 0) ? Math.round(w.burnedCalories) : 0;   // eski kayıtlarda 0
+          n.burnedCalories = (isNum(w.burnedCalories) && w.burnedCalories >= 0) ? Math.round(w.burnedCalories) : 0;
           out.workouts.push(n);
         });
       }
@@ -3029,11 +3199,10 @@
     const byNew = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0);
     const fdate = k => new Date(k + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' });
     function weekDates() {
-      const n = new Date(), dow = (n.getDay() + 6) % 7;   // Pazartesi = 0
+      const n = new Date(), dow = (n.getDay() + 6) % 7;
       return Array.from({ length: 7 }, (_, i) => dateStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() - dow + i)));
     }
 
-    /* Haftalık hedef kartı */
     function renderSportWeek() {
       const wk = weekDates(), today = dateStr(new Date()), done = new Set(sport.workouts.map(w => w.date));
       let cnt = 0;
@@ -3047,7 +3216,6 @@
       $('spWeekBurn').textContent = sport.workouts.filter(w => wk.includes(w.date)).reduce((a, w) => a + (w.burnedCalories || 0), 0);
     }
 
-    /* Antrenman listesi (yeniden eskiye) */
     function renderSportList() {
       const L = sport.workouts.slice().sort(byNew);
       $('spList').innerHTML = L.length ? L.map(w => {
@@ -3060,7 +3228,6 @@
       }).join('') : '<div class="empty">Henüz antrenman eklenmedi.</div>';
     }
 
-    /* Ölçüm rozetleri: son değer + önceki kayda göre fark */
     function renderMeasureBadges() {
       $('msBadges').innerHTML = Object.keys(MKEYS).map(k => {
         const s = sport.measures.filter(m => m[k] > 0).sort((a, b) => a.date < b.date ? -1 : 1);
@@ -3069,14 +3236,13 @@
         let d = '<span class="delta zero">ilk kayıt</span>';
         if (prev !== null) {
           const diff = Math.round((last - prev) * 10) / 10;
-          const cls = diff === 0 ? 'zero' : ((k === 'waist') === (diff < 0) ? 'good' : 'bad');   // Bel azalınca, diğerleri artınca yeşil
+          const cls = diff === 0 ? 'zero' : ((k === 'waist') === (diff < 0) ? 'good' : 'bad');
           d = '<span class="delta ' + cls + '">' + MKEYS[k] + ': ' + (diff > 0 ? '+' : '') + diff + ' cm</span>';
         }
         return '<div class="mb"><span class="muted">' + MKEYS[k] + '</span><b>' + fmt(last) + ' cm</b>' + d + '</div>';
       }).join('');
     }
 
-    /* Ölçüm değişim grafiği (mevcut SVG yardımcılarıyla) */
     function renderMeasureChart() {
       document.querySelectorAll('#msTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === msKey)));
       const pts = sport.measures.filter(m => m[msKey] > 0).sort((a, b) => a.date < b.date ? -1 : 1).slice(-30)
@@ -3099,11 +3265,9 @@
     }
     function renderSport() { renderSportWeek(); renderSportList(); renderMeasureBadges(); renderMeasureChart(); }
 
-    /* Olaylar: hedef */
     $('spMinus').onclick = () => { sport.target = Math.max(1, sport.target - 1); saveSport(); renderSportWeek(); };
     $('spPlus').onclick = () => { sport.target = Math.min(7, sport.target + 1); saveSport(); renderSportWeek(); };
 
-    /* Olaylar: antrenman formu */
     function syncSpType() { const t = $('spType').value; $('spWBox').hidden = (t === 'Kardiyo'); $('spCBox').hidden = (t === 'Ağırlık'); }
     $('spType').addEventListener('change', syncSpType);
     $('spFill').onclick = () => {
@@ -3126,7 +3290,7 @@
       }
       $('spErr').textContent = '';
       if (type !== 'Kardiyo') w.wInt = $('spWInt').value;
-      const bv = $('spBurn').value;   // elle girilen değer varsa o, yoksa otomatik hesap
+      const bv = $('spBurn').value;
       w.burnedCalories = bv !== '' ? Math.max(0, Math.round(num(bv))) : calcBurn(type, w, userWeight());
       sport.workouts.push(w); saveSport();
       ['spWDur', 'spWArea'].forEach(i => $(i).value = '');
@@ -3138,14 +3302,13 @@
       sport.workouts = sport.workouts.filter(w => w.id !== b.dataset.id); saveSport(); renderSportWeek(); renderSportList(); renderSummary();
     });
 
-    /* Olaylar: ölçümler */
     $('msAdd').onclick = () => {
       const date = $('msDate').value; if (!DATE_RE.test(date)) { $('msErr').textContent = 'Tarihi seç.'; $('msDate').focus(); return; }
       const vals = {};
       [['waist', 'msWaist'], ['chest', 'msChest'], ['arm', 'msArm'], ['shoulder', 'msShoulder']].forEach(([k, id]) => { const v = num($(id).value); if (v > 0 && v <= 300) vals[k] = v; });
       if (!Object.keys(vals).length) { $('msErr').textContent = 'En az bir ölçüm gir (0-300 cm).'; return; }
       $('msErr').textContent = '';
-      const ex = sport.measures.find(m => m.date === date);   // aynı tarih: dolu alanları güncelle
+      const ex = sport.measures.find(m => m.date === date);
       if (ex) Object.assign(ex, vals); else sport.measures.push(Object.assign({ id: uid(), date }, vals));
       saveSport();
       ['msWaist', 'msChest', 'msArm', 'msShoulder'].forEach(i => $(i).value = '');
@@ -3153,7 +3316,6 @@
     };
     $('msTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; msKey = b.dataset.k; renderMeasureChart(); });
 
-    /* Başlangıç değerleri */
     $('spDate').value = $('msDate').value = dateStr(new Date());
     syncSpType();
 
@@ -3162,16 +3324,15 @@
     function userWeight() { const w = parseFloat(state.weight.current); return (isFinite(w) && w > 0) ? w : 75; }
     function burnedOn(k) { return sport.workouts.filter(w => w.date === k).reduce((a, w) => a + (w.burnedCalories || 0), 0); }
 
-    /* o: { wDur, wInt, cAct, cDur, cInc, cSpd } */
     function calcBurn(type, o, kg) {
       let total = 0;
-      if (type !== 'Kardiyo') {                                   // Ağırlık: MET * kg * saat
+      if (type !== 'Kardiyo') {
         const met = WINT[o.wInt] || WINT['Orta'];
         total += met * kg * ((o.wDur || 0) / 60);
       }
       if (type !== 'Ağırlık') {
         const dur = o.cDur || 0;
-        if (o.cAct === 'Koşu Bandı') {                            // ACSM
+        if (o.cAct === 'Koşu Bandı') {
           const spd = o.cSpd || 0;
           if (spd > 0 && dur > 0) {
             const v = spd * 16.667, g = (o.cInc || 0) / 100;
@@ -3198,8 +3359,8 @@
     ['spType', 'spWDur', 'spWInt', 'spCAct', 'spCDur', 'spCInc', 'spCSpd'].forEach(id => {
       $(id).addEventListener('input', updateBurn); $(id).addEventListener('change', updateBurn);
     });
-    $('spFill').addEventListener('click', () => setTimeout(updateBurn, 0));   // "Son Kardiyo Ayarını Doldur" sonrası yenile
-    $('wCur').addEventListener('input', updateBurn);                          // kilo değişince önizleme güncellensin
+    $('spFill').addEventListener('click', () => setTimeout(updateBurn, 0));
+    $('wCur').addEventListener('input', updateBurn);
     $('spBurn').addEventListener('input', () => {
       spBurnManual = $('spBurn').value !== '';
       $('spBurnHint').textContent = spBurnManual ? 'Elle girildi. Otomatiğe dönmek için kutuyu boşalt.' : 'Kutu boş: kaydederken otomatik hesaplanır.';
@@ -3212,7 +3373,7 @@
     let bcScanner = null, bcProd = null, bcTarget = 'm', bcBusy = false;
     function bcSay(t) { $('bcStatus').textContent = t; }
     async function bcKill(s) { if (!s) return; try { if (s.isScanning) await s.stop(); } catch (e) { } try { s.clear(); } catch (e) { } }
-    async function bcStop() { const s = bcScanner; bcScanner = null; await bcKill(s); }   // kamerayı mutlaka kapatır
+    async function bcStop() { const s = bcScanner; bcScanner = null; await bcKill(s); }
 
     function bcStart() {
       $('bcCard').hidden = true; $('bcAgain').hidden = true; $('bcReader').hidden = false; bcProd = null; bcBusy = false;
@@ -3290,9 +3451,9 @@
     $('sScan').onclick = () => openBc('s');
     $('bcClose').onclick = closeBc;
     $('bcAgain').onclick = bcStart;
-    bcDlg.addEventListener('close', bcStop);                       // Esc veya kapatma: kamera durur
+    bcDlg.addEventListener('close', bcStop);
     bcDlg.addEventListener('click', e => { if (e.target === bcDlg) closeBc(); });
-    bcDlg.addEventListener('keydown', e => e.stopPropagation());   // Esc, arkadaki öğün penceresini kapatmasın
+    bcDlg.addEventListener('keydown', e => e.stopPropagation());
     document.addEventListener('visibilitychange', () => {
       if (!bcDlg.open) return;
       if (document.hidden) bcStop(); else if (!bcProd && !bcBusy) bcStart();
@@ -3301,7 +3462,6 @@
     $('bcSearch').onclick = () => bcLookup($('bcManual').value);
     $('bcManual').addEventListener('keydown', e => { if (e.key === 'Enter') $('bcSearch').click(); });
 
-    /* Hesaplanan değerleri açık olan öğün formuna (masaüstü formu veya mobil pencere) aktar */
     $('bcApply').onclick = () => {
       if (!bcProd) return;
       const g = num($('bcGram').value);
@@ -3317,7 +3477,264 @@
       $(x + 'Kcal').focus();
     };
 
+    /* ===== Yapay Zeka (Fotoğrafla Kalori Analizi - Gemini API) ===== */
+    const AI_KEY = 'diyetTakip.ai.v1';
+    const DEFAULT_MODEL = 'gemini-2.5-flash';
+    function loadAi() {
+      try {
+        const r = localStorage.getItem(AI_KEY);
+        if (r) {
+          const o = JSON.parse(r);
+          return { key: typeof o.key === 'string' ? o.key.trim() : '', model: (typeof o.model === 'string' && o.model.trim()) ? o.model.trim() : DEFAULT_MODEL };
+        }
+      } catch (e) { }
+      return { key: '', model: DEFAULT_MODEL };
+    }
+    function saveAi(cfg) { try { localStorage.setItem(AI_KEY, JSON.stringify(cfg)); } catch (e) { } }
+    let aiCfg = loadAi();
+
+    function syncAiSettings() {
+      $('aiKey').value = aiCfg.key;
+      $('aiModel').value = aiCfg.model || DEFAULT_MODEL;
+      $('aiSetMsg').textContent = aiCfg.key ? 'API anahtarı bu cihazda kayıtlı (Fotoğrafla Hesapla kullanıma hazır).' : 'Henüz API anahtarı kayıtlı değil.';
+    }
+    $('aiKeyEye').onclick = () => {
+      const show = $('aiKey').type === 'password';
+      $('aiKey').type = show ? 'text' : 'password';
+      $('aiKeyEye').textContent = show ? 'Gizle' : 'Göster';
+    };
+    $('aiSave').onclick = () => {
+      const k = $('aiKey').value.trim();
+      const m = $('aiModel').value.trim() || DEFAULT_MODEL;
+      aiCfg = { key: k, model: m };
+      saveAi(aiCfg);
+      $('aiModel').value = m;
+      $('aiSetMsg').textContent = k ? 'Kaydedildi. Artık öğün eklerken Fotoğrafla Hesapla kullanabilirsin.' : 'Model kaydedildi, ancak API anahtarı boş.';
+      toast(k ? 'API anahtarı kaydedildi.' : 'Model adı güncellendi.');
+    };
+    $('aiClear').onclick = () => {
+      aiCfg = { key: '', model: $('aiModel').value.trim() || DEFAULT_MODEL };
+      saveAi(aiCfg);
+      $('aiKey').value = '';
+      $('aiSetMsg').textContent = 'API anahtarı bu cihazdan silindi.';
+    };
+
+    const aiDlg = $('aiDlg');
+    let aiTarget = 'm', aiB64 = '', aiList = [], aiBusy = false;
+
+    function aiCat() { return aiTarget === 's' ? sheetCat : $('mCat').value; }
+    function openAi(target) {
+      aiTarget = target;
+      aiB64 = ''; aiList = []; aiBusy = false;
+      $('aiFile').value = '';
+      $('aiPrev').hidden = true; $('aiPrev').removeAttribute('src');
+      $('aiHint').value = '';
+      $('aiRun').disabled = true;
+      $('aiStatus').innerHTML = '';
+      $('aiRes').hidden = true;
+      $('aiCatLbl').textContent = aiCat();
+      const hasKey = !!aiCfg.key;
+      $('aiNoKey').hidden = hasKey;
+      $('aiBody').hidden = !hasKey;
+      if (aiDlg.showModal) aiDlg.showModal(); else aiDlg.setAttribute('open', '');
+    }
+    function closeAi() { if (aiDlg.close) aiDlg.close(); else aiDlg.removeAttribute('open'); }
+    $('mPhoto').onclick = () => openAi('m');
+    $('sPhoto').onclick = () => openAi('s');
+    $('aiClose').onclick = closeAi;
+    aiDlg.addEventListener('click', e => { if (e.target === aiDlg) closeAi(); });
+    aiDlg.addEventListener('keydown', e => e.stopPropagation());
+    $('aiGoSet').onclick = () => {
+      closeAi();
+      if ($('sheet').classList.contains('open')) closeSheet();
+      setTab('ayar');
+      setTimeout(() => { $('aiSettingsBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('aiKey').focus(); }, 150);
+    };
+
+    /* Fotoğrafı tarayıcıda max 800px JPEG (0.75) olarak sıkıştır */
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('img'));
+          img.onload = () => {
+            const max = 800;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w >= h) { h = Math.round(h * (max / w)); w = max; }
+              else { w = Math.round(w * (max / h)); h = max; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.75);
+            resolve({ dataUrl, b64: dataUrl.split(',')[1] });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $('aiPick').onclick = () => $('aiFile').click();
+    $('aiFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      $('aiStatus').textContent = 'Fotoğraf hazırlanıyor...';
+      $('aiRes').hidden = true;
+      try {
+        const res = await compressImage(f);
+        aiB64 = res.b64;
+        $('aiPrev').src = res.dataUrl;
+        $('aiPrev').hidden = false;
+        $('aiRun').disabled = false;
+        $('aiStatus').textContent = 'Fotoğraf hazır. İstersen not ekleyip Kaloriyi Hesapla butonuna bas.';
+      } catch (err) {
+        aiB64 = '';
+        $('aiRun').disabled = true;
+        $('aiStatus').textContent = 'Fotoğraf işlenemedi. Lütfen başka bir görsel dene.';
+      }
+    });
+
+    function renderAiList() {
+      if (!aiList.length) {
+        $('aiItems').innerHTML = '<div class="empty">Listede yemek kalmadı.</div>';
+        $('aiTot').innerHTML = '';
+        $('aiApply').disabled = true;
+        return;
+      }
+      $('aiApply').disabled = false;
+      $('aiItems').innerHTML = aiList.map((it, idx) =>
+        '<div class="ai-item" data-idx="' + idx + '">' +
+        '<div class="ai-top"><input data-f="name" value="' + esc(it.name) + '" maxlength="60" aria-label="Yemek adı">' +
+        '<button class="del ai-del" type="button" data-idx="' + idx + '" aria-label="Kalemi kaldır">×</button></div>' +
+        '<div class="ai-nums">' +
+        '<div><label>Kalori</label><input type="number" min="0" step="1" inputmode="numeric" data-f="kcal" value="' + it.kcal + '"></div>' +
+        '<div><label>Prot (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-f="p" value="' + it.p + '"></div>' +
+        '<div><label>Karb (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-f="c" value="' + it.c + '"></div>' +
+        '<div><label>Yağ (g)</label><input type="number" min="0" step="0.1" inputmode="decimal" data-f="f" value="' + it.f + '"></div>' +
+        '</div></div>'
+      ).join('');
+      updateAiTotals();
+    }
+
+    function updateAiTotals() {
+      const sum = k => fmt(aiList.reduce((a, x) => a + (num(x[k]) || 0), 0));
+      $('aiTot').innerHTML = '<span class="chip">Toplam ' + Math.round(sum('kcal')) + ' kcal</span>' +
+        '<span class="chip">P ' + sum('p') + ' g</span><span class="chip">K ' + sum('c') + ' g</span><span class="chip">Y ' + sum('f') + ' g</span>';
+    }
+
+    $('aiItems').addEventListener('input', e => {
+      const box = e.target.closest('.ai-item'); if (!box) return;
+      const idx = parseInt(box.dataset.idx, 10), f = e.target.dataset.f;
+      if (!aiList[idx] || !f) return;
+      aiList[idx][f] = f === 'name' ? e.target.value : Math.max(0, num(e.target.value));
+      updateAiTotals();
+    });
+    $('aiItems').addEventListener('click', e => {
+      const b = e.target.closest('.ai-del'); if (!b) return;
+      aiList.splice(parseInt(b.dataset.idx, 10), 1);
+      renderAiList();
+    });
+
+    $('aiRun').onclick = async () => {
+      if (aiBusy || !aiB64) return;
+      if (!aiCfg.key) { $('aiNoKey').hidden = false; $('aiBody').hidden = true; return; }
+      if (navigator.onLine === false) { $('aiStatus').textContent = 'İnternet bağlantısı yok. Bağlanıp tekrar dene.'; return; }
+
+      aiBusy = true;
+      $('aiRun').disabled = true;
+      $('aiRes').hidden = true;
+      $('aiStatus').innerHTML = '<span class="ai-spin"></span>Fotoğraf inceleniyor...';
+
+      const hint = $('aiHint').value.trim();
+      const prompt = 'Sen bir beslenme ve kalori tahmin asistanısın. Bu fotoğraftaki tabakta veya masada yenilecek tüm yemekleri/içecekleri ayrı ayrı tespit et, porsiyonlarını gerçekçi tahmin et ve kalori ile makro değerlerini hesapla.' +
+        (hint ? (' Kullanıcının ek notu: "' + hint + '".') : '') +
+        ' Yanıtını SADECE geçerli bir JSON nesnesi olarak ve şu şemaya birebir uyarak ver: ' +
+        '{"items":[{"name":"Yemek adı ve tahmini porsiyon (Türkçe, kısa)","calories":320,"protein":24,"carbs":35,"fat":8}],"note":"Porsiyon veya gizli yağ/sos ile ilgili kısa 1 cümle Türkçe not"}. ' +
+        'Fotoğrafta yiyecek yoksa items dizisini boş bırak ve note alanında Türkçe açıkla.';
+
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(aiCfg.model || DEFAULT_MODEL) + ':generateContent?key=' + encodeURIComponent(aiCfg.key);
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctl.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: aiB64 } }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+          })
+        });
+        clearTimeout(tm);
+        if (!res.ok) {
+          if (res.status === 400 || res.status === 403) throw new Error('API anahtarı geçersiz veya yetkisiz (Hata ' + res.status + '). Ayarlar sekmesinden kontrol et.');
+          if (res.status === 404) throw new Error('Model adı (' + (aiCfg.model || DEFAULT_MODEL) + ') bulunamadı. Ayarlar sekmesinden kontrol et.');
+          if (res.status === 429) throw new Error('Ücretsiz API kullanım limiti doldu. Bir süre bekleyip tekrar dene.');
+          throw new Error('Sunucu hatası oluştu (Hata ' + res.status + ').');
+        }
+        const data = await res.json();
+        const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+          ? data.candidates[0].content.parts.map(p => p.text || '').join('') : '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        let parsed;
+        try { parsed = JSON.parse(cleaned); } catch (e) { throw new Error('Yapay zeka yanıtı okunamadı. Tekrar dene.'); }
+
+        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        aiList = items.map(it => ({
+          name: String(it.name || 'Yemek').trim().slice(0, 60),
+          kcal: Math.max(0, Math.round(num(it.calories))),
+          p: Math.max(0, fmt(num(it.protein))),
+          c: Math.max(0, fmt(num(it.carbs))),
+          f: Math.max(0, fmt(num(it.fat)))
+        })).filter(it => it.name && it.kcal > 0);
+
+        if (parsed.note) { $('aiNote').textContent = String(parsed.note); $('aiNote').hidden = false; }
+        else $('aiNote').hidden = true;
+
+        if (!aiList.length) {
+          $('aiStatus').textContent = parsed.note || 'Fotoğrafta tanınabilir bir yiyecek bulunamadı. Daha net bir açıdan tekrar çekebilirsin.';
+          $('aiRes').hidden = true;
+        } else {
+          $('aiStatus').textContent = 'Tahmin hazır. Değerleri kontrol edip istersen düzelttikten sonra öğüne ekleyebilirsin.';
+          renderAiList();
+          $('aiRes').hidden = false;
+        }
+      } catch (err) {
+        clearTimeout(tm);
+        $('aiStatus').textContent = err.name === 'AbortError'
+          ? 'İstek zaman aşımına uğradı. İnternet bağlantını kontrol edip tekrar dene.'
+          : (err.name === 'TypeError' ? 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.' : (err.message || 'Analiz başarısız oldu.'));
+      } finally {
+        aiBusy = false;
+        $('aiRun').disabled = !aiB64;
+      }
+    };
+
+    $('aiApply').onclick = () => {
+      const valid = aiList.filter(it => it.name.trim() && num(it.kcal) > 0);
+      if (!valid.length) { $('aiStatus').textContent = 'Eklenecek geçerli bir yemek bulunamadı.'; return; }
+      const cat = aiCat(), d = day();
+      valid.forEach(it => {
+        d.meals.push({ id: uid(), cat, name: it.name.trim().slice(0, 60), kcal: Math.round(num(it.kcal)), p: fmt(num(it.p)), c: fmt(num(it.c)), f: fmt(num(it.f)) });
+      });
+      touchHist(dateStr(curDate)); save();
+      $('mCat').value = cat;
+      renderSummary(); renderMeals(); renderCharts(); renderTemplates();
+      closeAi();
+      if ($('sheet').classList.contains('open')) closeSheet();
+      toast(valid.length + ' yemek eklendi (' + cat + ').');
+    };
+
+    /* ===== PWA Service Worker kaydı ===== */
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => { });
+    }
+
     /* ===== Başlangıç ===== */
+    syncAiSettings();
     ensureTemplates();
     renderThemeBtn();
     renderAll();
